@@ -4,6 +4,8 @@
 
 local SaveData = AI_NPC.SaveData
 local Utils = AI_NPC.Utils
+local Profiles = AI_NPC.Profiles
+local Memories = AI_NPC.Memories
 
 -- Get list of configuration file values for the parameter list.
 local function configParameter()
@@ -28,15 +30,17 @@ end
 if Game.IsSingleplayer then
 	-- Adds the commands to the list of valid commands.
 	-- Sets the function that is called client-side when the command is used. Also ads the command to help list and enables autofilling parameters.
-	Game.AddCommand(AI_NPC.CmdPrefix .. "setconfig", AI_NPC.CmdPrefix .. "setconfig [setting] [value]: Sets a value in the AI NPCs configuration file.", function(args) setConfig(args) end, configParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "getconfig", AI_NPC.CmdPrefix .. "getconfig [setting]: Gets a value from the AI NPCs configuration file.", function(args) getConfig(args) end, configParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "listconfig", AI_NPC.CmdPrefix .. "listconfig: Lists all of the values in the AI NPCs configuration file.", function(args) listConfig(args) end)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "setprofile", AI_NPC.CmdPrefix .. "setprofile [character] [profile]: Sets the profile of a character.", function(args) setProfile(args) end, characterParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "getprofile", AI_NPC.CmdPrefix .. "getprofile [character]: Gets the profile of a character.", function(args) getProfile(args) end, characterParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "clearprofile", AI_NPC.CmdPrefix .. "clearprofile [character]: Clears the profile and style of a character.", function(args) clearProfile(args) end, characterParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "setstyle", AI_NPC.CmdPrefix .. "setstyle [character] [style]: Sets the style of a character.", function(args) setStyle(args) end, characterParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "giverandomprofile", AI_NPC.CmdPrefix .. "giverandomprofile [character]: Gives the character a random profile.", function(args) giveRandomProfile(args) end, characterParameter)
-	Game.AddCommand(AI_NPC.CmdPrefix .. "clearconversationhistory", AI_NPC.CmdPrefix .. "clearconversationhistory [character]: Clears the conversation history of a character.", function(args) clearConversationHistory(args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "setconfig", AI_NPC.CmdPrefix .. "setconfig [setting] [value]: Sets a value in the AI NPCs configuration file.", function(args) AI_NPC.Commands.setConfig(nil, args) end, configParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "getconfig", AI_NPC.CmdPrefix .. "getconfig [setting]: Gets a value from the AI NPCs configuration file.", function(args) AI_NPC.Commands.getConfig(nil, args) end, configParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "listconfig", AI_NPC.CmdPrefix .. "listconfig: Lists all of the values in the AI NPCs configuration file.", function(args) AI_NPC.Commands.listConfig(nil, args) end)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "setprofile", AI_NPC.CmdPrefix .. "setprofile [character] [profile]: Sets the profile of a character.", function(args) AI_NPC.Commands.setProfile(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "getprofile", AI_NPC.CmdPrefix .. "getprofile [character]: Gets the profile of a character.", function(args) AI_NPC.Commands.getProfile(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "clearprofile", AI_NPC.CmdPrefix .. "clearprofile [character]: Clears the profile and style of a character.", function(args) AI_NPC.Commands.clearProfile(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "setstyle", AI_NPC.CmdPrefix .. "setstyle [character] [style]: Sets the style of a character.", function(args) AI_NPC.Commands.setStyle(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "giverandomprofile", AI_NPC.CmdPrefix .. "giverandomprofile [character]: Gives the character a random profile.", function(args) AI_NPC.Commands.giveRandomProfile(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "clearconversationhistory", AI_NPC.CmdPrefix .. "clearconversationhistory [character]: Clears the conversation history of a character.", function(args) AI_NPC.Commands.clearConversationHistory(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "clearmemories", AI_NPC.CmdPrefix .. "clearmemories [character]: Clears the memories of a character.", function(args) AI_NPC.Commands.clearMemories(nil, args) end, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "addmemory", AI_NPC.CmdPrefix .. "addmemory [character] [memory]: Adds a memory to a character.", function(args) AI_NPC.Commands.addMemory(nil, args) end, characterParameter)
 else
 	-- Adds the commands to the list of valid commands.
 	-- Functions will be called server-side, so do not set them here. This is only used for adding the command to help list and autofilling parameters.
@@ -49,6 +53,8 @@ else
 	Game.AddCommand(AI_NPC.CmdPrefix .. "setstyle", AI_NPC.CmdPrefix .. "setstyle [character] [style]: Sets the style of a character.", nil, characterParameter)
 	Game.AddCommand(AI_NPC.CmdPrefix .. "giverandomprofile", AI_NPC.CmdPrefix .. "giverandomprofile [character]: Gives the character a random profile.", nil, characterParameter)
 	Game.AddCommand(AI_NPC.CmdPrefix .. "clearconversationhistory", AI_NPC.CmdPrefix .. "clearconversationhistory [character]: Clears the conversation history of a character.", nil, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "clearmemories", AI_NPC.CmdPrefix .. "clearmemories [character]: Clears the memories of a character.", nil, characterParameter)
+	Game.AddCommand(AI_NPC.CmdPrefix .. "addmemory", AI_NPC.CmdPrefix .. "addmemory [character] [memory]: Adds a memory to a character.", nil, characterParameter)
 end
 
 -- Sets the functions that get called for the commands when the mod is the running on the server.
@@ -56,92 +62,113 @@ end
 if SERVER then
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "setconfig", function(client, mousePosition, args)
-		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+		--local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+		local IsServerOwner = client.Connection == Game.Server.OwnerConnection
 		
-		if HasManageSettingsPermission then
-			setConfig(args)
+		if IsServerOwner then
+			AI_NPC.Commands.setConfig(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "getconfig", function(client, mousePosition, args)
-		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+		local IsServerOwner = client.Connection == Game.Server.OwnerConnection
 		
-		if HasManageSettingsPermission then
-			getConfig(args)
+		if IsServerOwner then
+			AI_NPC.Commands.getConfig(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "listconfig", function(client, mousePosition, args)
-		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+		local IsServerOwner = client.Connection == Game.Server.OwnerConnection
 		
-		if HasManageSettingsPermission then
-			listConfig()
+		if IsServerOwner then
+			AI_NPC.Commands.listConfig(client)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 	
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "setprofile", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			setProfile(args)
+			AI_NPC.Commands.setProfile(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "getprofile", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			getProfile(args)
+			AI_NPC.Commands.getProfile(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "setstyle", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			setStyle(args)
+			AI_NPC.Commands.setStyle(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 	
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "giverandomprofile", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			giveRandomProfile(args)
+			AI_NPC.Commands.giveRandomProfile(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "clearprofile", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			clearProfile(args)
+			AI_NPC.Commands.clearProfile(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 
 	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "clearconversationhistory", function(client, mousePosition, args)
 		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
-		
+
 		if HasManageSettingsPermission then
-			clearConversationHistory(args)
+			AI_NPC.Commands.clearConversationHistory(client, args)
 		else
-			print(Utils.MakeErrorText("Client does not have permission to manage settings."))
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
+		end
+	end)
+
+	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "clearmemories", function(client, mousePosition, args)
+		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+
+		if HasManageSettingsPermission then
+			AI_NPC.Commands.clearMemories(client, args)
+		else
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
+		end
+	end)
+
+	Game.AssignOnClientRequestExecute(AI_NPC.CmdPrefix .. "addmemory", function(client, mousePosition, args)
+		local HasManageSettingsPermission = client.HasPermission(ClientPermissions.ManageSettings)
+
+		if HasManageSettingsPermission then
+			AI_NPC.Commands.addMemory(client, args)
+		else
+			Utils.SendResponse(client, "You do not have permission to manage settings.", Color.Red)
 		end
 	end)
 end
@@ -150,7 +177,7 @@ end
 if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 
 	-- The local functions that actually perform the command action.
-	local function ModifyConfigSetting(setting, newvalue)
+	local function ModifyConfigSetting(client, setting, newvalue)
 		if AI_NPC.Config[setting] ~= nil then
 			if not newvalue then
 				newvalue = ""
@@ -161,7 +188,7 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 				if IsNumber then
 					AI_NPC.Config[setting] = IsNumber
 				else
-					print(Utils.MakeErrorText(setting .. " requires a numerical value."))
+					Utils.SendResponse(client, setting .. " requires a numerical value.", Color.Red)
 					return
 				end
 			elseif AI_NPC.ConfigType[setting] == "boolean" then
@@ -170,7 +197,7 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 				elseif newvalue:lower() == "false" then
 					AI_NPC.Config[setting] = false
 				else
-					print(Utils.MakeErrorText(setting .. " requires a true or false value."))
+					Utils.SendResponse(client, setting .. " requires a true or false value.", Color.Red)
 					return
 				end
 			else
@@ -179,54 +206,60 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 			end
 
 			File.Write(AI_NPC.ConfigPath, json.serialize(AI_NPC.Config))
-			print(setting .. " configuration setting has been set to: " .. tostring(AI_NPC.Config[setting]))
-			
-			if setting == "APIKey" then
+			Utils.SendResponse(client, setting .. " configuration setting has been set to: " .. tostring(AI_NPC.Config[setting]), Color.Red)
+			--[[if setting == "APIKey" then
 				if SERVER then
-					print("If the mod was not loaded because the APIKey was not set, use the 'reloadlua' command.")
+					Utils.SendResponse(client, "If the mod was not loaded because the APIKey was not set, use the 'reloadlua' command.", Color.Red)
 				elseif Game.IsSingleplayer then
-					print("If the mod was not loaded because the APIKey was not set, use the 'cl_reloadlua' command.")
+					Utils.SendResponse(client, "If the mod was not loaded because the APIKey was not set, use the 'cl_reloadlua' command.", Color.Red)
 				end
-			end
+			end]]--
 		else
-			print(Utils.MakeErrorText(setting .. " not found in configuration file."))
+			Utils.SendResponse(client, setting .. " not found in configuration file.", Color.Red)
 		end
 	end
 
-	local function GetConfigSetting(setting)
+	local function GetConfigSetting(client, setting)
 		if AI_NPC.Config[setting] then
-			print(setting .. ": " .. tostring(AI_NPC.Config[setting]))
+			Utils.SendResponse(client, setting .. ": " .. tostring(AI_NPC.Config[setting]), Color.White)
 		else
-			print(Utils.MakeErrorText(setting .. " not found in configuration file."))
+			Utils.SendResponse(client, setting .. " not found in configuration file.", Color.White)
 		end
 	end
 
-	local function ListConfigSettings()
+	local function ListConfigSettings(client)
 		for key, value in pairs(AI_NPC.Config) do
 			if AI_NPC.ConfigDescription[key] then
-				print("‖color:gui.orange‖" .. key .. " - " .. AI_NPC.ConfigDescription[key]:gsub("\n", " ") .. "‖end‖")
-				print(key, ": " , tostring(value))
+				Utils.SendResponse(client, key .. " - " .. AI_NPC.ConfigDescription[key]:gsub("\n", " "), Color.Orange)
+				Utils.SendResponse(client, key .. ": " .. tostring(value), Color.White)
 			end
 		end
 	end
 
-	local function SetProfile(character, str)
+	local function SetProfile(client, character, str)
 		if not AI_NPC.Config.UseCharacterProfiles then
-			print(Utils.MakeErrorText("Character Profiles are not enabled."))
-			print(Utils.MakeErrorText("Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!"))
+			Utils.SendResponse(client, "Character Profiles are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!", Color.Red)
 			return
 		end
 		
-		AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Description = str
+		if not AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
+			AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] = {
+				["Description"] = str,
+				["Style"] = ""
+			}
+		else
+			AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Description = str
+		end
 		-- Write this profile into the profiles file to preserve it.
 		File.Write(SaveData.SavedCharactersFile, json.serialize(AI_NPC.CharacterProfiles))
-		print(character.Name .. " profile has been set to: " .. str)
+		Utils.SendResponse(client, character.Name .. " profile has been set to: " .. str, Color.Red)
 	end
 
-	local function GetProfile(character)
+	local function GetProfile(client, character)
 		if not AI_NPC.Config.UseCharacterProfiles then
-			print(Utils.MakeErrorText("Character Profiles are not enabled."))
-			print(Utils.MakeErrorText("Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!"))
+			Utils.SendResponse(client, "Character Profiles are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!", Color.Red)
 			return
 		end
 		
@@ -234,92 +267,115 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 		if AI_NPC.UniqueProfiles[character.Name] then
 			-- If it's a unique character's name.
 			Profile = AI_NPC.UniqueProfiles[character.Name].Description
-			print(character.Name .. "'s Profile: " .. Profile)
+			Utils.SendResponse(client, character.Name .. "'s Profile: " .. Profile, Color.White)
 			return
 		elseif AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
 			Profile = AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Description
-			print(character.Name .. "'s Profile: " .. Profile)
+			Utils.SendResponse(client, character.Name .. "'s Profile: " .. Profile, Color.White)
 			return
 		else
-			print(Utils.MakeErrorText("No profile found for " .. character.Name .. "."))
+			Utils.SendResponse(client, "No profile found for " .. character.Name .. ".", Color.Red)
 		end
 	end
 
-	local function ClearProfile(character)
+	local function ClearProfile(client, character)
 		if not AI_NPC.Config.UseCharacterProfiles then
-			print(Utils.MakeErrorText("Character Profiles are not enabled."))
-			print(Utils.MakeErrorText("Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!"))
+			Utils.SendResponse(client, "Character Profiles are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!", Color.Red)
 			return
 		end
 
-		SetProfile(character, "")
+		SetProfile(client, character, "")
 	end
 	
-	local function SetStyle(character, str)
+	local function SetStyle(client, character, str)
 		if not AI_NPC.Config.UseCharacterProfiles then
-			print(Utils.MakeErrorText("Character Profiles are not enabled."))
-			print(Utils.MakeErrorText("Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!"))
+			Utils.SendResponse(client, "Character Profiles are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!", Color.Red)
 			return
 		end
 		
-		AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Style = str
+		if not AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
+			AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] = {
+				["Description"] = "",
+				["Style"] = str
+			}
+		else
+			AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Style = str
+		end
 		-- Write this profile into the profiles file to preserve it.
 		File.Write(SaveData.SavedCharactersFile, json.serialize(AI_NPC.CharacterProfiles))
-		print(character.Name .. " style has been set to: " .. str)
+		Utils.SendResponse(client, character.Name .. " style has been set to: " .. str, Color.Red)
 	end
 
-	local function GiveRandomProfile(character)
+	local function GiveRandomProfile(client, character)
 		if not AI_NPC.Config.UseCharacterProfiles then
-			print(Utils.MakeErrorText("Character Profiles are not enabled."))
-			print(Utils.MakeErrorText("Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!"))
+			Utils.SendResponse(client, "Character Profiles are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig UseCharacterProfiles true\" command to enable them!", Color.Red)
 			return
 		end
 
-		AssignProfile(character, true)
+		Profiles.AssignProfile(character, true)
 		
 		if AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
-			print(character.Name .. " profile has been set.")
-			print("Description: " .. AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Description)
-			print("Style: " .. AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Style)
+			Utils.SendResponse(client, character.Name .. " profile has been set.", Color.White)
+			Utils.SendResponse(client, "Description: " .. AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Description, Color.White)
+			Utils.SendResponse(client, "Style: " .. AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())].Style, Color.White)
 		else
-			print(Utils.MakeErrorText("Character profile not set."))
+			Utils.SendResponse(client, "Character profile not set.", Color.Red)
 		end
 	end
 
-	local function ClearConversationHistory(character)
-		local filename = string.format("%s/%s - %s.txt", SaveData.CurrentSaveDirectory, tostring(character.Info.GetIdentifierUsingOriginalName()), character.Info.OriginalName)
+	local function ClearConversationHistory(client, character)
+		local filename = string.format("%s/%s - %s/conversations.txt", SaveData.CurrentSaveDirectory, tostring(character.Info.GetIdentifierUsingOriginalName()), character.Info.OriginalName)
 		if File.Exists(filename) then
 			File.Delete(filename)
-			print(character.Name .. "'s conversation history has been deleted.")
+			Utils.SendResponse(client, character.Name .. "'s conversation history has been deleted.", Color.Red)
 		else
-			print(Utils.MakeErrorText("No conversation history found for " .. character.Name .. "."))
+			Utils.SendResponse(client, "No conversation history found for " .. character.Name .. ".", Color.Red)
 		end
+	end
+
+	local function ClearMemories(client, character)
+		Memories.RemoveMemories(character)
+		Utils.SendResponse(client, character.Name .. "'s memories have been deleted.", Color.Red)
+	end
+
+	local function AddMemory(client, character, str)
+		if not AI_NPC.Config.EnableNPCMemories then
+			Utils.SendResponse(client, "NPC Memories are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig EnableNPCMemories true\" command to enable them!", Color.Red)
+			return
+		end
+		
+		Memories.AddMemoryAsync(character, str, "M", "E")
+		Utils.SendResponse(client, "Added memory to " .. character.Name .. ".", Color.Red)
 	end
 
 	-- The global functions that validate the argument list and call the local functions.
-	function setConfig(args)
+	function AI_NPC.Commands.setConfig(client, args)
 		if args and args[1] then
-			ModifyConfigSetting(args[1], args[2])
+			ModifyConfigSetting(client, args[1], args[2])
 		else
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setconfig [setting] [value]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setconfig [setting] [value]", Color.Red)
 		end
 	end
 
-	function getConfig(args)
+	function AI_NPC.Commands.getConfig(client, args)
 		if args and args[1] then
-			GetConfigSetting(args[1])
+			GetConfigSetting(client, args[1])
 		else
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "getconfig [setting]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "getconfig [setting]", Color.Red)
 		end
 	end
 
-	function listConfig(args)
-		ListConfigSettings()
+	function AI_NPC.Commands.listConfig(client, args)
+		ListConfigSettings(client)
 	end
 
-	function setProfile(args)
+	function AI_NPC.Commands.setProfile(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setprofile [character] [profile]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setprofile [character] [profile]", Color.Red)
 			return
 		end
 		
@@ -327,50 +383,50 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 		
 		local profile = ""
 		if args[2] then
-			profile = TrimLeadingWhitespace(table.concat(args, " ", 2))
+			profile = Utils.TrimLeadingWhitespace(table.concat(args, " ", 2))
 		end
 		
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			SetProfile(character, profile)
+			SetProfile(client, character, profile)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "setprofile [character] [profile]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "setprofile [character] [profile]", Color.Red)
 		end
 	end
 
-	function getProfile(args)
+	function AI_NPC.Commands.getProfile(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "getprofile [character]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "getprofile [character]", Color.Red)
 			return
 		end
 		
 		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			GetProfile(character)
+			GetProfile(client, character)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "getprofile [character]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "getprofile [character]", Color.Red)
 		end
 	end
 
-	function clearProfile(args)
+	function AI_NPC.Commands.clearProfile(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "clearprofile [character]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "clearprofile [character]", Color.Red)
 			return
 		end
 		
 		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			ClearProfile(character)
+			ClearProfile(client, character)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "clearprofile [character]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "clearprofile [character]", Color.Red)
 		end
 	end
 	
-	function setStyle(args)
+	function AI_NPC.Commands.setStyle(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setstyle [character] [style]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "setstyle [character] [style]", Color.Red)
 			return
 		end
 		
@@ -378,44 +434,86 @@ if (Game.IsMultiplayer and SERVER) or Game.IsSingleplayer then
 		
 		local style = ""
 		if args[2] then
-			style = TrimLeadingWhitespace(table.concat(args, " ", 2))
+			style = Utils.TrimLeadingWhitespace(table.concat(args, " ", 2))
 		end
 		
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			SetStyle(character, style)
+			SetStyle(client, character, style)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "setstyle [character] [style]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "setstyle [character] [style]", Color.Red)
 		end
 	end
 	
-	function giveRandomProfile(args)
+	function AI_NPC.Commands.giveRandomProfile(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "giverandomprofile [character]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "giverandomprofile [character]", Color.Red)
 			return
 		end
 		
 		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			GiveRandomProfile(character)
+			GiveRandomProfile(client, character)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "giverandomprofile [character]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "giverandomprofile [character]", Color.Red)
 		end
 	end
 	
-	function clearConversationHistory(args)
+	function AI_NPC.Commands.clearConversationHistory(client, args)
 		if not args or not args[1] then
-			print(Utils.MakeErrorText("Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "clearconversationhistory [character]"))
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "clearconversationhistory [character]", Color.Red)
 			return
 		end
 		
 		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
 		local character = Utils.FindValidCharacter(targetname, false)
 		if character then
-			ClearConversationHistory(character)
+			ClearConversationHistory(client, character)
 		else
-			print(Utils.MakeErrorText("Character not found. Usage: " .. AI_NPC.CmdPrefix .. "clearconversationhistory [character]"))
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "clearconversationhistory [character]", Color.Red)
+		end
+	end
+
+	function AI_NPC.Commands.clearMemories(client, args)
+		if not args or not args[1] then
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "clearmemories [character]", Color.Red)
+			return
+		end
+		
+		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
+		local character = Utils.FindValidCharacter(targetname, false)
+		if character then
+			ClearMemories(client, character)
+		else
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "clearmemories [character]", Color.Red)
+		end
+	end
+
+	function AI_NPC.Commands.addMemory(client, args)
+		if not AI_NPC.Config.EnableNPCMemories then
+			Utils.SendResponse(client, "NPC Memories are not enabled.", Color.Red)
+			Utils.SendResponse(client, "Use the  \"" .. AI_NPC.CmdPrefix .. "setconfig EnableNPCMemories true\" command to enable them!", Color.Red)
+			return
+		end
+
+		if not args or not args[1] or not args[2] then
+			Utils.SendResponse(client, "Invalid argument list. Usage: " .. AI_NPC.CmdPrefix .. "addmemory [character] [memory]", Color.Red)
+			return
+		end
+		
+		local targetname = string.lower(Utils.RemoveQuotes(args[1]))
+		local character = Utils.FindValidCharacter(targetname, false)
+
+		local memory = ""
+		if args[2] then
+			memory = Utils.TrimLeadingWhitespace(table.concat(args, " ", 2))
+		end
+
+		if character and #memory > 0 then
+			AddMemory(client, character, memory)
+		else
+			Utils.SendResponse(client, "Character not found. Usage: " .. AI_NPC.CmdPrefix .. "addmemory [character] [memory]", Color.Red)
 		end
 	end
 end

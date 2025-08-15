@@ -9,11 +9,15 @@ local Missions = AI_NPC.Missions
 local Orders = AI_NPC.Orders
 local Utils = AI_NPC.Utils
 local SaveData = AI_NPC.SaveData
+local Profiles = AI_NPC.Profiles
+local Memories = AI_NPC.Memories
+local TextToSpeech = AI_NPC.TextToSpeech
 
+-- Register HumanPrefab so that SpawnPointTags can be accessed.
+LuaUserData.RegisterType("Barotrauma.HumanPrefab")
 -- Register NPCPersonalityTrait so that it can be read.
 LuaUserData.RegisterType("Barotrauma.NPCPersonalityTrait")
--- Register HumanPrefab so that NpcSetIdentifier can be accessed.
-LuaUserData.RegisterType("Barotrauma.HumanPrefab")
+
 -- Make private field prevAiChatMessages accessible to help regulate NPC speach.
 LuaUserData.MakeFieldAccessible(Descriptors["Barotrauma.AICharacter"], "prevAiChatMessages")
 
@@ -26,82 +30,11 @@ LuaUserData.MakeMethodAccessible(Descriptors["Barotrauma.CrewManager"], "CreateR
 LuaUserData.MakeMethodAccessible(Descriptors["Barotrauma.HumanAIController"], "SpeakAboutIssues")
 
 --LuaUserData.MakeFieldAccessible(Descriptors["Barotrauma.Location"], "loadedMissions")
-
+LuaUserData.RegisterType("Barotrauma.ConversationAction")
+LuaUserData.RegisterType("Barotrauma.MissionAction")
 -- Table to store data about when each character last spoke through AI.
 local CharacterSpeechInfo = {}
 local LastSpeech = 0.0
-
--- TODO: Fix errors with this save/load code with sub editor. Not very important.
-
--- Load data and create folders in case Lua was reloaded mid-session.
-if Game.GameSession then
-
-	if CLIENT or Game.ServerSettings.GameModeIdentifier == "multiplayercampaign" then
-		PrintDebugInfo("Reloaded campaign mid-session: " .. Game.GameSession.GameMode.Map.Seed)
-		SaveData.CurrentSaveDirectory = AI_NPC.SavePath .. "/" .. Game.GameSession.GameMode.Map.Seed
-	else
-		PrintDebugInfo("Reloaded other multiplayer match mid-session: " .. Game.ServerSettings.GameModeIdentifier.ToString() .. ", " .. Game.GameSession.Level.Seed)
-		SaveData.CurrentSaveDirectory = AI_NPC.SavePath .. "/" .. Game.GameSession.Level.Seed
-	end
-	
-	SaveData.SavedCharactersFile = SaveData.CurrentSaveDirectory .. "/SavedCharacters.json"
-	if File.DirectoryExists(SaveData.CurrentSaveDirectory) then
-		-- If there is an existing profiles file, load it.
-		if AI_NPC.Config.UseCharacterProfiles and File.Exists(SaveData.SavedCharactersFile) then
-			AI_NPC.CharacterProfiles = json.parse(File.Read(SaveData.SavedCharactersFile))
-		end
-	else
-		File.CreateDirectory(SaveData.CurrentSaveDirectory)
-	end
-	
-	Missions.LoadMissions(SaveData.CurrentSaveDirectory .. "/Missions.txt", true)
-end
-
--- Loading data if it's campaign and previous data exists.
--- Creating folders at the start if previous data does not exist.
-Hook.Add("roundStart", "LoadNPCData", function()
-
-	if CLIENT or Game.ServerSettings.GameModeIdentifier == "multiplayercampaign" then
-		PrintDebugInfo("Loaded campaign: " .. Game.GameSession.GameMode.Map.Seed)
-		SaveData.CurrentSaveDirectory = AI_NPC.SavePath .. "/" .. Game.GameSession.GameMode.Map.Seed
-	else
-		PrintDebugInfo("Loaded other multiplayer match: " .. Game.ServerSettings.GameModeIdentifier.ToString() .. ", " .. Game.GameSession.Level.Seed)
-		SaveData.CurrentSaveDirectory = AI_NPC.SavePath .. "/" .. Game.GameSession.Level.Seed
-	end
-	
-	SaveData.SavedCharactersFile = SaveData.CurrentSaveDirectory .. "/SavedCharacters.json"
-	
-	if File.DirectoryExists(SaveData.CurrentSaveDirectory) then
-		-- If there is an existing profiles file, load it.
-		if AI_NPC.Config.UseCharacterProfiles and File.Exists(SaveData.SavedCharactersFile) then
-			AI_NPC.CharacterProfiles = json.parse(File.Read(SaveData.SavedCharactersFile))
-		end
-	else
-		File.CreateDirectory(SaveData.CurrentSaveDirectory)
-	end	
-	
-	Missions.LoadMissions(SaveData.CurrentSaveDirectory .. "/Missions.txt", false)
-end)
-
--- Cleaning up on round end.
--- This function only runs server-side.
-Hook.Add("roundEnd", "DeleteNPCData", function()
-
-	if CLIENT or Game.ServerSettings.GameModeIdentifier == "multiplayercampaign" then
-		PrintDebugInfo("Ended campaign: " .. Game.GameSession.GameMode.Map.Seed)
-		
-		-- Delete missions file.
-		if File.DirectoryExists(SaveData.CurrentSaveDirectory) and File.Exists(Missions.MissionsFile) then
-			File.Delete(Missions.MissionsFile)
-		end
-	else
-		-- If was a temporary game mode, delete entire directory.
-		PrintDebugInfo("Ended other multiplayer match: " .. Game.ServerSettings.GameModeIdentifier.ToString() .. ", " .. Game.GameSession.Level.Seed)
-		if File.DirectoryExists(SaveData.CurrentSaveDirectory) then
-			File.DeleteDirectory(SaveData.CurrentSaveDirectory)
-		end
-	end
-end)
 
 function AI_NPC.Globals.GetPromptJSON(prompt)
 	local data = {
@@ -113,14 +46,14 @@ function AI_NPC.Globals.GetPromptJSON(prompt)
 		temperature = 0.7,
 	}
 	
-	PrintDebugInfo(data["messages"][1]["content"])
+	Utils.PrintDebugInfo(data["messages"][1]["content"])
 	
 	return json.serialize(data)
 end
 
 -- Runs player input through OpenAI's moderation API first to check that it will not be flagged for violating OpenAI's usage policies.
 -- Only used if endpoint is set to OpenAI and the Moderation configuration setting is enabled.
-local function ModerateInput(source, msg, character, prompt, chatType)
+local function ModerateInput(source, msg, character, chatType)
 	if AI_NPC.Config.Moderation and string.find(AI_NPC.Config.APIEndpoint, "api.openai.com") then
 		local input = {input = msg}
 		local JSONinput = json.serialize(input)
@@ -131,13 +64,13 @@ local function ModerateInput(source, msg, character, prompt, chatType)
 					
 					local success, info = pcall(json.parse, response)
 					if not success then
-						print(Utils.MakeErrorText("Error parsing moderation JSON: " .. info))
-						print(Utils.MakeErrorText("Reason: " .. response))
+						Utils.PrintErrorText("Error parsing moderation JSON: " .. info)
+						Utils.PrintErrorText("Reason: " .. response)
 						return
 					end
 					
 					if info["error"] then
-						print(Utils.MakeErrorText("Error received from moderation API: " .. info["error"]["message"]))
+						Utils.PrintErrorText("Error received from moderation API: " .. info["error"]["message"])
 						return
 					end
 
@@ -145,11 +78,12 @@ local function ModerateInput(source, msg, character, prompt, chatType)
 						-- Send the prompt to API and process the output in MakeCharacterSpeak.
 						CharacterSpeechInfo[character.Name].IsSpeaking = true
 						
-						if AI_NPC.Config.EnableOrders and character.TeamID == source.TeamID then
-							Orders.DetermineOrder(source, character, msg, chatType)
-						elseif AI_NPC.Config.EnableChat then
-							AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, "")
-						end
+						-- Send the prompt to API and process the output in MakeCharacterSpeak.
+						Orders.DetermineOrder(source, character, msg, chatType, function(orderPrompt) 
+							Memories.BuildMemoryPromptAsync(character, source, msg, function(memoryPrompt)
+								AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, orderPrompt, memoryPrompt)
+							end)
+						end)
 					else
 						local flags = {}
 						for key, val in pairs(info["results"][1].categories) do
@@ -158,27 +92,27 @@ local function ModerateInput(source, msg, character, prompt, chatType)
 							end
 						end
 					
-						print(Utils.MakeErrorText(character.Name .. "'s message disallowed by OpenAI." ))
-						print(Utils.MakeErrorText("Message: " .. msg))
-						print(Utils.MakeErrorText("Reasons: " .. table.concat(flags,", ")))
+						Utils.PrintErrorText(character.Name .. "'s message disallowed by OpenAI." )
+						Utils.PrintErrorText("Message: " .. msg)
+						Utils.PrintErrorText("Reasons: " .. table.concat(flags,", "))
 					end
-				end, JSONinput, "application/json", { ["Authorization"] = "Bearer " .. AI_NPC.Config.APIKey }, savePath)
+				end, JSONinput, "application/json", AI_NPC.Utils.GetAuthHeader(), savePath)
 			return
 		end
 	else
 		-- Send the prompt to API and process the output in MakeCharacterSpeak.
-		if AI_NPC.Config.EnableOrders and character.TeamID == source.TeamID then
-			Orders.DetermineOrder(source, character, msg, chatType)
-		elseif AI_NPC.Config.EnableChat then
-			AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, "")
-		end
+		Orders.DetermineOrder(source, character, msg, chatType, function(orderPrompt) 
+			Memories.BuildMemoryPromptAsync(character, source, msg, function(memoryPrompt)
+				AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, orderPrompt, memoryPrompt)
+			end)
+		end)
 	end
 end
 
 -- Prevents players from changing their character name to something that would be flagged by OpenAI.
 Hook.Add("tryChangeClientName", "PreventDisallowedNameChanges", function(client, newName, newJob, newTeam)
 	-- Only do moderation for OpenAI API calls.
-	if AI_NPC.Config.Moderation and Utils.ValidateAPISettings() and string.find(AI_NPC.Config.APIEndpoint, "api.openai.com") then
+	if AI_NPC.Config.EnableAPI and AI_NPC.Config.Moderation and Utils.ValidateAPISettings() and string.find(AI_NPC.Config.APIEndpoint, "api.openai.com") then
 	
 		local oldName = client.Name
 		local input = {input = newName}
@@ -189,13 +123,13 @@ Hook.Add("tryChangeClientName", "PreventDisallowedNameChanges", function(client,
 		
 			local success, info = pcall(json.parse, response)
 			if not success then
-				print(Utils.MakeErrorText("Error parsing moderation JSON: " .. info))
-				print(Utils.MakeErrorText("Reason: " .. response))
+				Utils.PrintErrorText("Error parsing moderation JSON: " .. info)
+				Utils.PrintErrorText("Reason: " .. response)
 				return
 			end
 			
 			if info["error"] then
-				print(Utils.MakeErrorText("Error received from moderation API: " .. info["error"]["message"]))
+				Utils.PrintErrorText("Error received from moderation API: " .. info["error"]["message"])
 				return
 			end
 			
@@ -206,7 +140,7 @@ Hook.Add("tryChangeClientName", "PreventDisallowedNameChanges", function(client,
 				client.Name = "BadName"
 				Networking.LastClientListUpdateID = Networking.LastClientListUpdateID + 1
 			end
-		end, JSONinput, "application/json",{["Authorization"] = string.format("Bearer %s", AI_NPC.Config.APIKey)}, nil)
+		end, JSONinput, "application/json", AI_NPC.Utils.GetAuthHeader(), nil)
 	end
 end)
 
@@ -243,15 +177,16 @@ local function SanitizeNPCSpeach(character, str)
 end
 
 local function IsCharacterStatusDialogueIdentifier(identifier)
-	if string.find(identifier, "CharacterIssues") then
+	local identifier_string = identifier.ToString()
+	if string.find(identifier_string, "CharacterIssues") then
 		return true
-	elseif string.find(identifier, "DialogLowOxygen") then
+	elseif string.find(identifier_string, "DialogLowOxygen") then
 		return true
-	elseif string.find(identifier, "DialogBleeding") then
+	elseif string.find(identifier_string, "DialogBleeding") then
 		return true
-	elseif string.find(identifier, "DialogInsufficientPressureProtection") then
+	elseif string.find(identifier_string, "DialogInsufficientPressureProtection") then
 		return true
-	elseif string.find(identifier, "DialogPressure") then
+	elseif string.find(identifier_string, "DialogPressure") then
 		return true
 	else
 		return false
@@ -311,7 +246,7 @@ Hook.Patch("Barotrauma.HumanAIController", "SpeakAboutIssues", function(instance
 	-- DialogBleeding
 	local bleedingPrefab = AfflictionPrefab.Prefabs["bleeding"]
 	if character.Bleeding > bleedingPrefab.TreatmentThreshold and not character.IsMedic then
-		message = message .. "I need help, I am bleeding!"
+		message = message .. "I am bleeding! "
 		SayMessage = true
 	end
 	
@@ -328,7 +263,7 @@ Hook.Patch("Barotrauma.HumanAIController", "SpeakAboutIssues", function(instance
 	end
 	
 	if SayMessage then
-		character.Speak(message, chatType, 0.0, "CharacterIssues", 60.0)
+		character.Speak(message, chatType, 0.0, Identifier("CharacterIssues"), 60.0)
 	end
 	
 end, Hook.HookMethodType.Before)
@@ -343,12 +278,14 @@ end, Hook.HookMethodType.Before)
 -- 4. Extra information to pass into the prompt.
 local function GetAdjustedNPCSpeach(msg, identifier, delay, character)
 
+	local identifier_string = identifier.ToString()
+
 	-- killedtarget + ID
 	-- Used when the NPC kills a target.
 	-- Example: "Target down!"
-	if string.find(identifier, "killedtarget") then
+	if string.find(identifier_string, "killedtarget") then
 		-- Remove the killedtarget from the string to get the ID.
-		local targetID = identifier:gsub("killedtarget", "")
+		local targetID = identifier_string:gsub("killedtarget", "")
 		-- Convert the ID to a number, then use it to find the character.
 		targetID = tonumber(targetID)
 		if targetID then
@@ -381,7 +318,7 @@ local function GetAdjustedNPCSpeach(msg, identifier, delay, character)
 		end
 	end
 	
-	if string.find(identifier, "CharacterIssues") then
+	if string.find(identifier_string, "CharacterIssues") then
 		--[[local bleedingPrefab = AfflictionPrefab.Prefabs["bleeding"]
 
 		local message = ""
@@ -416,13 +353,13 @@ local function GetAdjustedNPCSpeach(msg, identifier, delay, character)
 	end]]--
 	
 	-- Used when ice spire is spotted.
-	if string.find(identifier, "icespirespotted") then
+	if string.find(identifier_string, "icespirespotted") then
 		return 100, 60.0, "I have spotted an ice spire, I will shoot it if we get any closer!", ""
 	end
 	
 	-- leaksfixed doesn't need any changes.
 	-- Example: "All leaks repaired in [roomname]!"
-	if string.find(identifier, "leakfixed") then
+	if string.find(identifier_string, "leakfixed") then
 		return 100, 20.0, msg, ""
 	end
 	
@@ -430,40 +367,40 @@ local function GetAdjustedNPCSpeach(msg, identifier, delay, character)
 	-- They only return 0 because they are being ignored, the other values don't matter.
 	
 	-- Used for this script's AI messages. Ignore these.
-	if string.find(identifier, "dialogaffirmative") then
+	if string.find(identifier_string, "dialogaffirmative") then
 		return 0
 	end
 
 	-- Used when an NPC can't get somewhere.
 	-- Example: "Can't get there!"
-	if string.find(identifier, "dialogcannotreachplace") then
+	if string.find(identifier_string, "dialogcannotreachplace") then
 		return 0
 	end
 
-	if string.find(identifier, "getdivinggear") then
+	if string.find(identifier_string, "getdivinggear") then
 		return 0
 	end
 
 	-- Spammed when NPC is firing a turret.
 	-- Example: "Firing!"
-	if string.find(identifier, "fireturret") then
+	if string.find(identifier_string, "fireturret") then
 		return 0
 	end
 	
 	-- Handling all of these in SpeakAboutIssues patch.
-	if string.find(identifier, "DialogLowOxygen") then
+	if string.find(identifier_string, "DialogLowOxygen") then
 		return 0
 	end
 	
-	if string.find(identifier, "DialogBleeding") then
+	if string.find(identifier_string, "DialogBleeding") then
 		return 0
 	end
 	
-	if string.find(identifier, "DialogInsufficientPressureProtection") then
+	if string.find(identifier_string, "DialogInsufficientPressureProtection") then
 		return 0
 	end
 	
-	if string.find(identifier, "DialogPressure") then
+	if string.find(identifier_string, "DialogPressure") then
 		return 0
 	end
 	
@@ -495,16 +432,19 @@ local function BuildDemographicsPrompt(character)
 	DemographicsPrompt = DemographicsPrompt:gsub("<NPC_NAME>", character.Name)
 	
 	-- Tell the character what gender it is.
-	local gender = character.Info.IsMale and "male" or "female"
+	local gender = ""
+	if character.Info then
+		gender = character.Info.IsMale and "male" or "female"
+	end
 	DemographicsPrompt = DemographicsPrompt:gsub("<GENDER>", gender)
 
 	-- Tell the character what their role is.
-	local role = AI_NPC.Utils.GetRole(character)
+	local role, use_skill = Utils.GetRole(character)
 	DemographicsPrompt = DemographicsPrompt:gsub("<ROLE>", role)
 	
 	-- Tell the character the skill level of their primary job.
 	-- Assistants might not have primary jobs.
-	if role and character.Info.Job and character.Info.Job.PrimarySkill then
+	if role ~= "" and use_skill and character.Info and character.Info.Job and character.Info.Job.PrimarySkill then
 		local skillLevel = character.GetSkillLevel(character.Info.Job.PrimarySkill.Identifier)
 
 		local skillLevels = {"novice", "mediocre", "average", "expert", "legendary"}
@@ -566,7 +506,7 @@ local function BuildDemographicsPrompt(character)
 	local BrokenEnglishPrompt = ""
 
 	-- Tell the character about their personality trait.
-	if character.Info.PersonalityTrait and character.Info.PersonalityTrait.DisplayName then
+	if character.Info and character.Info.PersonalityTrait and character.Info.PersonalityTrait.DisplayName then
 		local personality = string.lower(character.Info.PersonalityTrait.DisplayName.Value)
 		
 		if not character.IsPrisoner and character.IsVip then
@@ -578,7 +518,7 @@ local function BuildDemographicsPrompt(character)
 		-- Just putting "broken english" into the prompt doesn't work, have to expand on it more.
 		if personality == "broken english" then
 			if AI_NPC.Config.UseCharacterProfiles then
-				local Profile = AI_NPC.Globals.UniqueProfiles[character.Name] or AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())]
+				local Profile = AI_NPC.UniqueProfiles[character.Name] or AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())]
 
 				-- If we're using profiles and the character doesn't have one with a style, use a default style.
 				if not Profile or #Profile.Style == 0 then
@@ -612,25 +552,16 @@ local function BuildCharacterProfilePrompt(character)
 		if AI_NPC.UniqueProfiles[character.Name] then
 			-- If it's a unique character's name, use their profile.
 			CharacterProfile = Utils.ShallowCopyTable(AI_NPC.UniqueProfiles[character.Name])
+			---Converting Style to a string here.
+			---@diagnostic disable-next-line: param-type-mismatch
 			CharacterProfile.Style = table.concat(CharacterProfile.Style, ", ")
-		elseif AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
+		elseif character.Info and AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
 			CharacterProfile = AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())]
-			
-			-- TODO: Experimental code for saving character with map seed.
-			--[[-- If it's singleplayer or a multiplayer campaign, we need to check if the profile's map seed matches for non-crew and non-unique NPCs.
-			if CLIENT or Game.ServerSettings.GameModeIdentifier == "multiplayercampaign" then
-				if character.IsOnPlayerTeam or UniqueProfiles[character.Name] or CharacterProfiles[character.Name].MapSeed = Game.GameSession.GameMode.Map.Seed then
-					-- Character is on the player's team, a unique character, or the profile has a matching map seed.
-					CharacterProfile = CharacterProfiles[character.Name]
-				end
-			else
-				CharacterProfile = CharacterProfiles[character.Name]
-			end]]--
 		end
 			
 		-- No profile for this character, create one.
-		if not CharacterProfile then		
-			AssignProfile(character, false)
+		if character.Info and not CharacterProfile then		
+			Profiles.AssignProfile(character, false)
 			CharacterProfile = AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())]
 		end
 	end
@@ -648,7 +579,7 @@ local function BuildCharacterProfilePrompt(character)
 end
 
 local function GetOutpostInfo(location, default)	
-	if not location or not location.Faction then
+	if not location or not location.Faction or location.Type then
 		return default
 	end
 		
@@ -732,8 +663,8 @@ local function BuildInventoryPrompt(character)
 	
 	local important_inventory = {}
 	for item in character.Inventory.AllItems do
-		if not Utils.FindStringInTable(important_inventory, string.lower(item.Name)) and item.HasTag("weapon") or item.HasTag("tool") and not item.HasTag("mobilecontainer") then
-			table.insert(important_inventory, string.lower(item.Name))
+		if not Utils.FindStringInTable(important_inventory, string.lower(item.Prefab.Name.Value)) and item.HasTag("weapon") or item.HasTag("tool") and not item.HasTag("mobilecontainer") then
+			table.insert(important_inventory, string.lower(item.Prefab.Name.Value))
 		end
 	end
 	
@@ -753,10 +684,10 @@ local function BuildInventoryPrompt(character)
 	-- Tell the character if they're wearing a diving suit or body armor.
 	local OuterClothing = character.Inventory.GetItemInLimbSlot(InvSlotType.OuterClothes)
 	if OuterClothing then
-		if string.lower(OuterClothing.Name) == "exosuit" then
+		if string.lower(OuterClothing.Prefab.Identifier.Value) == "exosuit" then
 			ClothingPrompt = ClothingPrompt .. "You are wearing a large, bulky, heavy, well-armored, nuclear powered, mechanical exosuit."
 		else
-			ClothingPrompt = ClothingPrompt .. "You are wearing " .. OuterClothing.Name .. "."
+			ClothingPrompt = ClothingPrompt .. "You are wearing " .. OuterClothing.Prefab.Name.Value .. "."
 		end
 	end
 
@@ -773,7 +704,9 @@ local function BuildOrdersPrompt(character)
 	
 	local important_orders = {}
 	for order in character.CurrentOrders do
-		table.insert(important_orders, order.Name.Value)
+		if order.identifier ~= "chat_commands" then
+			table.insert(important_orders, order.Name.Value)
+		end
 	end
 	
 	-- Only use this prompt if orders were found.
@@ -784,10 +717,10 @@ local function BuildOrdersPrompt(character)
 	-- Tell the character if they are sitting or laying down.
 	local CurrentActionsPrompt = ""
 	if character.SelectedSecondaryItem then
-		local secondaryName = string.lower(character.SelectedSecondaryItem.Name)
-	
+		local secondaryName = string.lower(character.SelectedSecondaryItem.Prefab.Identifier.Value)
+
 		local action = nil
-		if string.find(secondaryName, "chair") then
+		if character.SelectedSecondaryItem.HasTag("chair") then
 			action = "sitting"
 		elseif string.find(secondaryName, "bed") or string.find(secondaryName, "bunk") then
 			action = "laying down"
@@ -801,7 +734,7 @@ local function BuildOrdersPrompt(character)
 
 	-- Tell the character what it is doing.
 	if character.IsOnPlayerTeam and LuaUserData.IsTargetType(character.AIController.ObjectiveManager.CurrentObjective, "Barotrauma.AIObjectiveIdle") then
-		CurrentActionsPrompt = "You are idle, not doing anything important."
+		CurrentActionsPrompt = CurrentActionsPrompt .. "You are idle, not doing anything important. "
 	else
 		local TurretTypes = {
 			["chaingun"] = "fast-firing chain gun",
@@ -819,20 +752,26 @@ local function BuildOrdersPrompt(character)
 			elseif character.SelectedItem.HasTag("pump") then
 				CurrentActionsPrompt = CurrentActionsPrompt .. "You are currently repairing a pump."
 			elseif character.SelectedItem.HasTag("periscope") then
-				--If the character is currently manning a turret.
+				-- If the character is currently manning a turret.
 				for turret in character.SelectedItem.GetConnectedComponents(Components.Turret) do
-					if turret.Item and turret.Item.Prefab and turret.Item.Prefab.Identifier and TurretTypes[turret.Item.Prefab.Identifier.Value] then
-						CurrentActionsPrompt = CurrentActionsPrompt .. "You are currently stationed at the " .. TurretTypes[turret.Item.Prefab.Identifier.Value] .. " turret"
+					if turret.Item then
+
+						local turretId = turret.Item.Prefab.Identifier.Value
+						local turretDescription = TurretTypes[turretId] or string.lower(turret.Item.Prefab.Name.Value)
+
+						CurrentActionsPrompt = CurrentActionsPrompt .. "You are currently stationed at the " .. turretDescription .. " turret"
 						
 						local foundAmmo = false
 						-- Get the ammo it's loaded with.
 						for loader in turret.Item.linkedTo do
-							local ammobox = loader.OwnInventory.FirstOrDefault()
-							if ammobox then
-								local ammobox_name = string.lower(ammobox.Name):gsub(" box", "")
-								CurrentActionsPrompt = CurrentActionsPrompt .. " loaded with " .. ammobox_name .. ", scanning the water for threats."
-								foundAmmo = true
-								break
+							if loader and loader.OwnInventory then
+								local ammobox = loader.OwnInventory.FirstOrDefault()
+								if ammobox then
+									local ammobox_name = string.lower(ammobox.Prefab.Name.Value):gsub(" box", "")
+									CurrentActionsPrompt = CurrentActionsPrompt .. " loaded with " .. ammobox_name .. ", scanning the water for threats."
+									foundAmmo = true
+									break
+								end
 							end
 						end
 						
@@ -852,7 +791,7 @@ local function BuildOrdersPrompt(character)
 end
 
 -- Tell the character the current missions.
-local function BuildMissionsPrompt(source, character)
+local function BuildMissionsPrompt(character)
 
 	local DestinationPrompt = ""
 	if not Game.GameSession.Level.IsLoadedOutpost and Game.GameSession.Level.EndLocation then
@@ -869,21 +808,51 @@ local function BuildMissionsPrompt(source, character)
 		else
 			MissionsPrompt = "Your crew is just passing through."
 		end
-	-- TODO: Experimental, let station administrator tell you the jobs he has available.
+	end
+	-- TODO: Experimental, let station administrator tell you the jobs he has available. May need to moved into a different location in the prompt.
+	-- Currenly gives this text: "You have given this crew the following assignments: Mining outpost material transport, Killing a large crawler, Mining Uranium Ore.""
+	--LuaUserData.RegisterType("System.Collections.Immutable.ImmutableDictionary`2[[System.UInt32,mscorlib],[Barotrauma.MissionPrefab,Barotrauma]]")
+	--LuaUserData.RegisterType("System.Collections.Immutable.ImmutableDictionary`2+Builder[[System.UInt32,mscorlib],[Barotrauma.MissionPrefab,Barotrauma]]")
+	--LuaUserData.RegisterType("System.Collections.Generic.KeyValuePair`2[[System.UInt32,mscorlib],[Barotrauma.MissionPrefab,Barotrauma]]")
 	--[[elseif character.HumanPrefab.SpawnPointTags == "admin" then
-		local availableMissions = {}
-		for mission in Game.GameSession.GameMode.Map.CurrentLocation.SelectedMissions do
+		for event in Game.GameSession.EventManager.activeEvents do
+			local identifier = tostring(event.Prefab.Identifier)
+
+			if string.find(identifier, "missionevent") then
+				local firstAction = event.Actions[1]
+
+				if firstAction and tostring(firstAction) == "Barotrauma.ConversationAction" and firstAction.SpeakerTag and tostring(firstAction.SpeakerTag) == "outpostmanager" then
+					local missionAction = event.Actions[2]
+					if missionAction and tostring(missionAction) == "Barotrauma.MissionAction" then
+						local missionId = missionAction.MissionIdentifier
+						local missionTag = missionAction.MissionTag
+
+						for prefab in MissionPrefab.Prefabs do
+							for tag in prefab.Tags do
+								if tag == missionTag then
+									print("Matching mission tag:", tostring(missionTag))
+									print(" - Identifier:", tostring(prefab.Identifier))
+									print(" - Name:", prefab.Name.Value)
+									print(" - Type:", tostring(prefab.Type)) -- e.g., Cargo, Salvage, Combat
+									print(" - Description:", prefab.Description.Value)
+									print(" - Reward (base):", prefab.Reward)
+								end
+							end
+						end
+					end
+				end
+			end
+		end]]--
+		--[[local availableMissions = {}
+		for mission in Game.GameSession.GameMode.Map.CurrentLocation.AvailableMissions do
 		--print(Game.GameSession.GameMode.Map.CurrentLocation.loadedMissions)
 		--for mission in Game.GameSession.GameMode.Map.CurrentLocation.loadedMissions do
 			table.insert(availableMissions, mission.Name.ToString())
 		end
 		
 		if #availableMissions > 0 then
-			 MissionsPrompt = "You have these jobs available to give: " .. table.concat(availableMissions, ", ") .. "."
-		else
-			MissionsPrompt = "You have no more jobs to give."
+			 MissionsPrompt = "You have given this crew the following assignments: " .. table.concat(availableMissions, ", ") .. "."
 		end]]--
-	end
 	
 	return DestinationPrompt .. " " .. MissionsPrompt
 end
@@ -907,28 +876,27 @@ local function BuildNearbyCrewPrompt(character)
 	return NearbyCrewPrompt
 end
 
-
-local function GetAfflictionText(character, affliction, strength)
-
-	local valid_afflictions = {"gunshotwound", "blunttrauma", "lacerations", "bitewounds", "organdamage", "explosiondamage", "bleeding", "burn", "acidburn", "oxygenlow", 
-								"concussion", "bloodloss", "stun", "huskinfection", "opiatewithdrawal", "opiateoverdose", "radiationsickness", 
-								"morbusinepoisoning", "sufforinpoisoning", "deliriuminepoisoning", "paralysis", "nausea", "watchersgaze"}
-	
-	if Utils.FindStringInTable(valid_afflictions, affliction.Identifier) then
-		local affliction_name = affliction.GetStrengthText().Value .. " " .. affliction.Prefab.Name.Value
-		if affliction.Source and affliction.Source ~= character then
-				affliction_name = affliction_name .. ", caused by " .. affliction.Source.Name
-		end
-		affliction_name = "(" .. affliction_name .. ") "
-		return affliction_name .. affliction.Prefab.GetDescription(strength, affliction.Prefab.Description.TargetType.Self).Value
-		--return " (" .. affliction.Prefab.Name.Value .. ") " .. affliction.Prefab.GetDescription(strength, affliction.Prefab.Description.TargetType.Self).Value
-	else
-		return nil
-	end
-end
-
 -- Tell the character about its health status.
 local function BuildHealthPrompt(character)
+
+	local function GetAfflictionText(character, affliction, strength)
+
+		local valid_afflictions = {"gunshotwound", "blunttrauma", "lacerations", "bitewounds", "organdamage", "explosiondamage", "bleeding", "burn", "acidburn", "oxygenlow", 
+									"concussion", "bloodloss", "stun", "huskinfection", "opiatewithdrawal", "opiateoverdose", "radiationsickness", 
+									"morbusinepoisoning", "sufforinpoisoning", "deliriuminepoisoning", "paralysis", "nausea", "watchersgaze"}
+		
+		if Utils.FindStringInTable(valid_afflictions, affliction.Identifier) then
+			local affliction_name = affliction.GetStrengthText().Value .. " " .. affliction.Prefab.Name.Value
+			if affliction.Source and affliction.Source ~= character then
+					affliction_name = affliction_name .. ", caused by " .. affliction.Source.Name
+			end
+			affliction_name = "(" .. affliction_name .. ") "
+			return affliction_name .. affliction.Prefab.GetDescription(strength, affliction.Prefab.Description.TargetType.Self).Value
+			--return " (" .. affliction.Prefab.Name.Value .. ") " .. affliction.Prefab.GetDescription(strength, affliction.Prefab.Description.TargetType.Self).Value
+		else
+			return nil
+		end
+	end
 
 	local function SortAfflictionsBySeverity(afflictions, excludeBuffs, excludeZero, filterDuplicates, amount)
 		local always_add = {"huskinfection"}
@@ -983,7 +951,7 @@ local function BuildHealthPrompt(character)
 	end
 
 	-- Tell the character its vitality, if injured.
-	local healthLevels = {"You are seriously injured, close to death.", "You are heavily injured.", "You are very injured.", "You are slightly injured.", ""}
+	local healthLevels = {"You are seriously injured, close to death.", "You are badly injured.", "You are very injured.", "You are slightly injured.", ""}
 	local HealthLevelPrompt = healthLevels[math.floor(character.HealthPercentage / 25) + 1] or ""
 
 	-- Tell the character if it has psychosis.
@@ -1066,7 +1034,7 @@ end
 
 -- Tell the character who is speaking to it.
 local function BuildSourcePrompt(source, character)
-	local SourcePrompt = "Speaking to you is <CREW> <NAME>, a <PERSONALITY> <GENDER> <ROLE><SKILL><APPEARANCE>."
+	local SourcePrompt = "Speaking to you is <CREW> <NAME>, a <PERSONALITY> <GENDER> <ROLE><SKILL><APPEARANCE>. <CLOTHING> <CARRYING>"
 
 	-- Tell the character if the source is part of their crew.
 	if source.TeamID == character.TeamID then
@@ -1076,7 +1044,7 @@ local function BuildSourcePrompt(source, character)
 
 		-- Tell the character if the source is an enemy.
 		if not character.IsFriendly(source) then
-			disposition = "hostile and dangerous "
+			disposition = "hostile enemy "
 		end
 		SourcePrompt = SourcePrompt:gsub("<CREW>", " a " .. disposition .. "stranger named")
 	end
@@ -1085,7 +1053,7 @@ local function BuildSourcePrompt(source, character)
 	SourcePrompt = SourcePrompt:gsub("<NAME>", source.Name)
 
 	-- Tell the character about their personality trait.
-	if character.Info.PersonalityTrait and character.Info.PersonalityTrait.DisplayName then
+	if source.Info and source.Info.PersonalityTrait and source.Info.PersonalityTrait.DisplayName then
 		local personality = string.lower(character.Info.PersonalityTrait.DisplayName.Value)
 		if personality == "broken english" then
 			SourcePrompt = SourcePrompt:gsub("<PERSONALITY>", "")
@@ -1097,16 +1065,19 @@ local function BuildSourcePrompt(source, character)
 	end
 
 	-- Tell the character what gender the source is.
-	local gender = character.Info.IsMale and "male" or "female"
+	local gender = ""
+	if source.Info then
+		gender = source.Info.IsMale and "male" or "female"
+	end
 	SourcePrompt = SourcePrompt:gsub("<GENDER>", gender)
 	
 	-- Tell the character what role the source is.
-	local role = Utils.GetRole(source)
+	local role, use_skill = Utils.GetRole(source)
 	SourcePrompt = SourcePrompt:gsub("<ROLE>", role)
 	
 	-- Tell the character the skill level of the source at their primary job.
 	-- Assistants might not have primary jobs.
-	if role and source.Info.Job and source.Info.Job.PrimarySkill then
+	if role ~= "" and use_skill and source.Info and source.Info.Job and source.Info.Job.PrimarySkill then
 		local skillLevel = source.GetSkillLevel(source.Info.Job.PrimarySkill.Identifier)
 
 		local skillLevels = {"novice", "mediocre", "average", "expert", "legendary"}
@@ -1119,47 +1090,97 @@ local function BuildSourcePrompt(source, character)
 	
 	-- Tell the character what the source looks like.
 	local appearance = ""
-	local hair_description = ""
-	local hair = source.Info.Head.HairIndex
+	if AI_NPC.Config.IncludeAppearanceInfo and source.Info and source.Info.Head then
+		local hair_description = ""
+		local hair = source.Info.Head.HairIndex
 
-	if hair == 0 then
-		hair_description = "bald"
-	elseif hair == 1 then
-		hair_description = "shaved"
-	end
-	
-	local face_description = ""
-	local faceattachment = source.Info.Head.FaceAttachmentIndex
+		if hair == 0 then
+			hair_description = "bald"
+		elseif hair == 1 then
+			hair_description = "shaved"
+		end
+		
+		local face_description = ""
+		local faceattachment = source.Info.Head.FaceAttachmentIndex
 
-	if faceattachment == 1 then
-		face_description = "a face with scarred slash marks"
-	elseif faceattachment == 3 then
-		face_description = "a scarred face"
-	elseif faceattachment == 2 or faceattachment == 4 then
-		face_description = "a dirty face"
-	elseif faceattachment >= 5 and faceattachment <= 8 then
-		face_description = "a tattooed face"
-	elseif faceattachment >= 9 and faceattachment <= 11 then
-		face_description = "a pierced face"
-	elseif faceattachment == 12 then
-		face_description = "sunglasses"
-	elseif faceattachment == 13 or faceattachment == 14 then
-		face_description = "a bandaged face"
-	elseif faceattachment == 15 then
-		face_description = "an eyepatch"
+		if faceattachment == 1 then
+			face_description = "a face with scarred slash marks"
+		elseif faceattachment == 3 then
+			face_description = "a scarred face"
+		elseif faceattachment == 2 or faceattachment == 4 then
+			face_description = "a dirty face"
+		elseif faceattachment >= 5 and faceattachment <= 8 then
+			face_description = "a tattooed face"
+		elseif faceattachment >= 9 and faceattachment <= 11 then
+			face_description = "a pierced face"
+		elseif faceattachment == 12 then
+			face_description = "sunglasses"
+		elseif faceattachment == 13 or faceattachment == 14 then
+			face_description = "a bandaged face"
+		elseif faceattachment == 15 then
+			face_description = "an eyepatch"
+		end
+		
+		if #hair_description > 0 and #face_description > 0 then
+			appearance = ", with a " .. hair_description .. " head and " .. face_description
+		elseif #hair_description > 0 then
+			appearance = ", with a " .. hair_description .. " head"
+		elseif #face_description > 0 then
+			appearance = ", with " .. face_description
+		end
 	end
-	
-	if #hair_description > 0 and #face_description > 0 then
-		appearance = ", with a " .. hair_description .. " head and " .. face_description
-	elseif #hair_description > 0 then
-		appearance = ", with a " .. hair_description .. " head"
-	elseif #face_description > 0 then
-		appearance = ", with " .. face_description
-	end
-	
+
 	SourcePrompt = SourcePrompt:gsub("<APPEARANCE>", appearance)
-	
-	return SourcePrompt
+
+	-- Tell the character if the source is in an exosuit.
+	local clothing = ""
+	local OuterClothing = source.Inventory.GetItemInLimbSlot(InvSlotType.OuterClothes)
+	if OuterClothing then
+		if string.lower(OuterClothing.Prefab.Identifier.Value) == "exosuit" then
+			clothing = "They are wearing a large, bulky, heavy, well-armored, nuclear powered, mechanical exosuit."
+		--else
+		--	clothing = "They are wearing " .. OuterClothing.Name .. "."
+		end
+	end
+
+	SourcePrompt = SourcePrompt:gsub("<CLOTHING>", clothing)
+
+	-- Tell the character the items that the source is carrying in their hands, and on their back if it's a weapon.
+	local carrying = ""
+
+	-- Get the items in their hands.
+	local heldList = {}
+	for item in source.HeldItems do
+		table.insert(heldList, string.lower(item.Prefab.Name.Value))
+	end
+
+	if #heldList == 1 then
+		carrying = "They are holding a " .. heldList[1]
+	elseif #heldList == 2 then
+		if heldList[1] == heldList[2] then
+			carrying = "They are holding a " .. heldList[1] .. " in each hand"
+		else
+			carrying = "They are holding a " .. heldList[1] .. " and a " .. heldList[2]
+		end
+	end
+
+	-- Get the item on their back.
+	local BackItem = source.Inventory.GetItemInLimbSlot(InvSlotType.Bag)
+	if BackItem and BackItem.HasTag("weapon") then
+		if #carrying == 0 then
+			carrying = "They have a " .. string.lower(BackItem.Prefab.Name.Value) .. " on their back"
+		else
+			carrying = carrying .. ", with a " .. string.lower(BackItem.Prefab.Name.Value) .. " on their back"
+		end
+	end
+
+	if #carrying > 0 then
+		carrying = carrying .. "."
+	end
+
+	SourcePrompt = SourcePrompt:gsub("<CARRYING>", carrying)
+
+	return "\\n\\n" .. SourcePrompt
 end
 
 -- Tell the character about their submarine's state.
@@ -1184,12 +1205,11 @@ local function BuildSubmarineStatePrompt(character)
 
 	-- Determine if character has a status monitor.
 	for item in character.Inventory.AllItems do
-		if item.Prefab and item.Prefab.Identifier.Value then
-			if item.Prefab.Identifier.Value == "handheldstatusmonitor" then
-				isMechanic = true
-				isEngineer = true
-				hasStatusMonitor = true
-			end
+		if item.Prefab.Identifier.Value == "handheldstatusmonitor" then
+			isMechanic = true
+			isEngineer = true
+			hasStatusMonitor = true
+			break
 		end
 	end
 
@@ -1198,11 +1218,12 @@ local function BuildSubmarineStatePrompt(character)
 	for submarine in Submarine.Loaded do
 		if submarine.TeamID == character.TeamID then
 			character_submarine = submarine
+			break
 		end
 	end
 
 	-- If the character is not on the submarine and doesn't have a status monitor, it shouldn't know anything about the state of the submarine.
-	if character_submarine ~= character.Submarine and not hasStatusMonitor then
+	if not character_submarine or (character_submarine ~= character.Submarine and not hasStatusMonitor) then
 		return ""
 	end
 
@@ -1240,11 +1261,6 @@ local function BuildSubmarineStatePrompt(character)
 		end
 	end
 	
-	-- Get a table of the categories so we can determine if something is  Machine (4) or Electrical (256).
-	local MapEntityCategory = LuaUserData.CreateEnumTable("Barotrauma.MapEntityCategory")
-	local ElectricCategory = MapEntityCategory["Electrical"]
-	local MachineCategory = MapEntityCategory["Machine"]
-
 	local TotalElectricalRepairables = 0
 	local TotalDamagedElectricalRepairables = 0
 	local damaged_electric_repairables = {}
@@ -1256,9 +1272,20 @@ local function BuildSubmarineStatePrompt(character)
 	-- Get a list of devices that need repair, keep a running count of devices of the same type.
 	for repairable in Item.RepairableItems do
 		if repairable.Submarine == character_submarine and not repairable.HasTag("door") then
-			local electric = Utils.HasFlag(repairable.Prefab.Category, ElectricCategory)
-			local machine = Utils.HasFlag(repairable.Prefab.Category, MachineCategory)
+			-- Determine the type of repairable: electrical or mechanical.
+			local electric = false
+			local machine = false
+			local repairable_component = repairable.GetComponent(Components.Repairable)
+			for skill in repairable_component.RequiredSkills do
+				if skill.Identifier == "mechanical" then
+					machine = true
+				end
+				if skill.Identifier == "electrical" then
+					electric = true
+				end
+			end
 
+			-- Can't duplicate it in both lists... In vanilla devices aren't both anyway.
 			if electric then
 				TotalElectricalRepairables = TotalElectricalRepairables + 1
 			elseif machine then
@@ -1267,7 +1294,7 @@ local function BuildSubmarineStatePrompt(character)
 
 			if repairable.ConditionPercentage < 25.0 then
 				-- Navigation Terminal, Junction Box, Small Pump, Status Monitor
-				repairable_name = string.lower(repairable.Name)
+				local repairable_name = string.lower(repairable.Prefab.Name.Value)
 				
 				if electric then
 					TotalDamagedElectricalRepairables = TotalDamagedElectricalRepairables + 1
@@ -1395,19 +1422,32 @@ end
 -- target = The NPC saying the reply.
 -- message = The message text.
 local function AddToConversationHistory(source, target, message)
-	local filename = string.format("%s/%s - %s.txt", SaveData.CurrentSaveDirectory, tostring(target.Info.GetIdentifierUsingOriginalName()), target.Info.OriginalName)
+	local character_directory = string.format("%s/%s - %s", SaveData.CurrentSaveDirectory, tostring(target.Info.GetIdentifierUsingOriginalName()), target.Info.OriginalName)
+	local filename = character_directory .. "/conversations.txt"
+
+	if not File.DirectoryExists(character_directory) then
+		File.CreateDirectory(character_directory)
+	end
+	
+	local current_level = Game.GameSession and Game.GameSession.Campaign and Game.GameSession.Campaign.TotalPassedLevels or "0"
 	local messageline = ""
 	
 	if source then
-		messageline = source.Name .. ": \"" .. message .. "\""
+		messageline = current_level .. "|" .. source.Name .. ": \"" .. message .. "\""
 	else
 		-- Use "You" instead of the NPC's name for better output.
-		messageline = "You: \"" .. message .. "\""
+		messageline = current_level .. "|You: \"" .. message .. "\""
 	end
 
 	if File.Exists(filename) then
 		-- Append to existing file.
-		File.Write(filename, File.Read(filename) .. "\r" .. messageline)
+		local existing = File.Read(filename)
+		if existing:match("%S") then
+			-- If the file exists, but is not empty, prefix new data with a line break.
+			File.Write(filename, existing .. "\r" .. messageline)
+		else
+			File.Write(filename, messageline)
+		end
 	else
 		File.Write(filename, messageline)
 	end
@@ -1416,20 +1456,26 @@ end
 -- Read the NPC's conversation file and pull the last lines from it.
 -- The number of lines is determined by the ConversationHistoryToUse configuration setting.
 local function ReadConversationHistory(target)
-	local filename = string.format("%s/%s - %s.txt", SaveData.CurrentSaveDirectory, tostring(target.Info.GetIdentifierUsingOriginalName()), target.Info.OriginalName)
+
 	local lastLines = {}
-	
+
+	if AI_NPC.Config.ConversationHistoryToUse == 0 then
+		return lastLines
+	end
+
+	local filename = string.format("%s/%s - %s/conversations.txt", SaveData.CurrentSaveDirectory, tostring(target.Info.GetIdentifierUsingOriginalName()), target.Info.OriginalName)
 	if File.Exists(filename) then
 		local fileContent = File.Read(filename)
 		local messages = {}
 		
 		-- Split the file content into lines
 		for line in fileContent:gmatch("[^\r\n]+") do
-			table.insert(messages, line)
+			local remove_level = line:gsub("^%d+|", "")
+			table.insert(messages, remove_level)
 		end
 
 		-- Only get the number of lines we need, from the bottom of the file for the most recent information.
-		for i = math.max(1, #messages - AI_NPC.Config.ConversationHistoryToUse), #messages do
+		for i = math.max(1, #messages - AI_NPC.Config.ConversationHistoryToUse + 1), #messages do
 			table.insert(lastLines, messages[i])
 		end
 	end
@@ -1445,7 +1491,7 @@ local function BuildConversationHistoryPrompt(character)
 	-- If there is no conversation history data for this NPC, don't include this section.
 	if #messageHistory > 0 then
 		--ConversationHistoryPrompt = ConversationHistoryPrompt .. "This is the conversation so far, this is only for reference you should not format your response to match this: "
-		ConversationHistoryPrompt = ConversationHistoryPrompt .. "Here's the conversation so far for reference: "
+		ConversationHistoryPrompt = ConversationHistoryPrompt .. "\\n\\nHere's the conversation so far for reference: "
 
 		-- Loop through each line in the conversation history that we're using.
 		while #messageHistory > 0 do
@@ -1553,7 +1599,7 @@ end
 
 -- Make the character speak the data from API.
 local function MakeCharacterSpeak(source, msg, character, str, identifier, delay, chatType, add_to_history)	
-	local speach = Utils.GetAPIResponse(str)
+	local speach = Utils.GetAPIResponse(AI_NPC.Config.APIEndpoint, str)
 	
 	if identifier == nil then
 		identifier = Identifier.Empty
@@ -1567,15 +1613,25 @@ local function MakeCharacterSpeak(source, msg, character, str, identifier, delay
 			if source ~= character and str then
 				-- Add the original message from the player to the NPC's conversation log.
 				AddToConversationHistory(source, character, msg)
+
+				--[[if AI_NPC.Config.EnableNPCMemories then
+					local memory = string.format("%s said '%s', and you replied '%s'.", source.Name, msg, speach)
+					Memories.AddMemoryAsync(character, memory, "M", "C")
+				end]]--
 			end
 		
 			-- Add this line from the NPC to the player to the NPC's conversation history.
 			AddToConversationHistory(nil, character, speach)
 		end
 
+		local character_radio = character.Inventory.GetItemInLimbSlot(InvSlotType.Headset)
+		local range = ChatMessage.SpeakRangeVOIP
 		-- Use local chat if the original message was in local chat or both characters do not have radios.
-		if not (chatType == ChatMessageType.Radio and source.Inventory.GetItemInLimbSlot(InvSlotType.Headset) and character.Inventory.GetItemInLimbSlot(InvSlotType.Headset)) then
+		if not (chatType == ChatMessageType.Radio and source.Inventory.GetItemInLimbSlot(InvSlotType.Headset) and character_radio) then
 			chatType = ChatMessageType.Default
+		else
+			local wifi = character_radio.GetComponentString("WifiComponent")
+			range = wifi and wifi.Range or 35000.0
 		end
 
 		if(AI_NPC.Config.ResponseChunkSize > 0) then
@@ -1587,16 +1643,35 @@ local function MakeCharacterSpeak(source, msg, character, str, identifier, delay
 			-- Adding a little extra delay after the first message to make longer messages less spammy: (index-1 * 0.5)
 			-- First = 1 second, Second = 2.5 seconds, Third = 4 seconds, Fourth = 5.5 seconds
 			for index, message in ipairs(messages) do
-				local delay_time = index + (index - 1) * 1.5
+				local delay_time = index + (index - 1) * 2 --1.5
 				character.Speak(message, chatType, delay_time, identifier, delay)
 			end
 		else
 			-- Send the entire message at once.
 			character.Speak(speach, chatType, 1.0, identifier, delay)
 		end
-		
+
+		if CLIENT and AI_NPC.Config.EnableTextToSpeech then
+			-- TODO: Make this based on character.
+			local voice = "echo"
+			if character.Info then
+				voice = character.Info.IsMale and "echo" or "fable"
+			end
+
+			TextToSpeech.GenerateSpeechAndPlayAsync(speach, character, voice, (chatType == ChatMessageType.Radio), range)
+		end
+
+		-- Make the character face the direction of the speaker if it's not moving they are in the same room.
+		if source ~= character and not character.SelectedSecondaryItem and character.IsOnFriendlyTeam(source) and character.IsInSameRoomAs(source)
+		and character.AIController and LuaUserData.IsTargetType(character.AIController, "Barotrauma.HumanAIController") 
+		and LuaUserData.IsTargetType(character.AIController.ObjectiveManager.CurrentObjective, "Barotrauma.AIObjectiveIdle") 
+		and character.AnimController and character.AnimController.TargetMovement and character.AnimController.TargetMovement.LengthSquared() == 0 then
+			character.AIController:FaceTarget(source)
+		end
+
 		-- 50% chance for an idle character to walk toward speaker when using local chat.
 		if source ~= character and not character.SelectedSecondaryItem and (math.random(1, 100) <= 50) and character.IsOnFriendlyTeam(source) and chatType == ChatMessageType.Default 
+		and character.AIController and LuaUserData.IsTargetType(character.AIController, "Barotrauma.HumanAIController") 
 		and LuaUserData.IsTargetType(character.AIController.ObjectiveManager.CurrentObjective, "Barotrauma.AIObjectiveIdle") then
 			MoveTowardSpeaker(character, source)
 		end
@@ -1606,22 +1681,35 @@ local function MakeCharacterSpeak(source, msg, character, str, identifier, delay
 end
 
 -- Used to refine canned speach from NPCs with AI.
-local function NPCSpeak(character, messageType, message, identifier, delay, extrainfo, add_to_history)
+function AI_NPC.Globals.NPCSpeak(character, messageType, message, identifier, delay, extrainfo, add_to_history)
 
 	if not AI_NPC.Config.EnableChat then
 		return
 	end
 
-	-- Prevent spam.
+	-- Prevent spam. TODO: Test this.
+	local identifier_string = identifier.ToString()
+	if #identifier_string >= 3 and identifier_string:sub(1, 3) == "ai_" then
+		Utils.PrintDebugInfo("   AI Speach detected: " .. identifier_string)
+		return false
+	end
+
+	for ident, ftime in pairs(character.prevAiChatMessages) do
+		if string.find(ident.ToString(), identifier_string) and ftime >= Timer.GetTime() - delay then
+			Utils.PrintDebugInfo("   Character already said this: " .. ident.ToString())
+			return false
+		end
+	end
+
 	if CharacterSpeechInfo[character.Name] then
 	
 		if CharacterSpeechInfo[character.Name].LastSpeech then
-			PrintDebugInfo("   Seconds since last speach: " .. Timer.GetTime() - CharacterSpeechInfo[character.Name].LastSpeech)
+			Utils.PrintDebugInfo("   Seconds since last speach: " .. Timer.GetTime() - CharacterSpeechInfo[character.Name].LastSpeech)
 		end
 		
 		-- Already waiting on a response from this character.
 		if CharacterSpeechInfo[character.Name].IsSpeaking then
-			PrintDebugInfo("   Character is already speaking.")
+			Utils.PrintDebugInfo("   Character is already speaking.")
 			
 			-- However, we've been waiting 30 seconds already so something probably went wrong.
 			if (Timer.GetTime() - CharacterSpeechInfo[character.Name].LastSpeech) > 30.0 then
@@ -1635,26 +1723,26 @@ local function NPCSpeak(character, messageType, message, identifier, delay, extr
 		
 		-- At least 5 seconds between requests.
 		if (Timer.GetTime() - CharacterSpeechInfo[character.Name].LastSpeech) < 5.0 then
-			PrintDebugInfo("   Blocked to prevent spam.")
+			Utils.PrintDebugInfo("   Blocked to prevent spam.")
 			return false
 		end
 		
 		-- At least 5 seconds between requests.
 		if (Timer.GetTime() - LastSpeech) < 5.0 then
-			PrintDebugInfo("   Blocked to prevent spam, globally.")
+			Utils.PrintDebugInfo("   Blocked to prevent spam, globally.")
 			return false
 		end
 	else
 		CharacterSpeechInfo[character.Name] = {IsSpeaking = false, LastSpeech = 0.0}
 	end
 
-	PrintDebugInfo("   Building prompt.")
+	Utils.PrintDebugInfo("   Building prompt.")
 	
 	local prompt_header = AI_NPC.Config.PromptInstructions
 	prompt_header = prompt_header .. " <CUSTOM_INSTRUCTIONS>\\n\\n"
-	prompt_header = prompt_header .. "<LANGUAGE> <DEMOGRAPHICS> <PROFILE> <MISSIONS> <LOCATION> <ORDERS> <SUBMARINE> <INVENTORY> <HEALTH> <EXTRA_INFO> <CONVERSATION_HISTORY> "
+	prompt_header = prompt_header .. "<LANGUAGE> <DEMOGRAPHICS> <PROFILE> <MISSIONS> <LOCATION> <ORDERS> <SUBMARINE> <INVENTORY> <HEALTH> <EXTRA_INFO> <MEMORY> <CONVERSATION_HISTORY> "
 	
-	local CustomInstructionsPrompt = BuildCustomInstructionsPrompt(character)
+	local CustomInstructionsPrompt = BuildCustomInstructionsPrompt()
 	prompt_header = prompt_header:gsub("<CUSTOM_INSTRUCTIONS>", CustomInstructionsPrompt)
 	
 	local LanguagePrompt = BuildLanguagePrompt(character)
@@ -1678,7 +1766,7 @@ local function NPCSpeak(character, messageType, message, identifier, delay, extr
 	local OrdersPrompt = BuildOrdersPrompt(character)
 	prompt_header = prompt_header:gsub("<ORDERS>", OrdersPrompt)
 	
-	local MissionsPrompt = BuildMissionsPrompt(source, character)
+	local MissionsPrompt = BuildMissionsPrompt(character)
 	prompt_header = prompt_header:gsub("<MISSIONS>", MissionsPrompt)
 
 	local HealthPrompt = BuildHealthPrompt(character)
@@ -1686,6 +1774,13 @@ local function NPCSpeak(character, messageType, message, identifier, delay, extr
 
 	local ExtraInfoPrompt = extrainfo
 	prompt_header = prompt_header:gsub("<EXTRA_INFO>", ExtraInfoPrompt)
+
+	if AI_NPC.Config.EnableMemoriesForNPCs then
+		local MemoryPrompt = Memories.BuildMemoryPrompt(character, nil, message)
+		prompt_header = prompt_header:gsub("<MEMORY>", MemoryPrompt)
+	else
+		prompt_header = prompt_header:gsub("<MEMORY>", "")
+	end
 
 	local ConversationHistoryPrompt = BuildConversationHistoryPrompt(character)
 	prompt_header = prompt_header:gsub("<CONVERSATION_HISTORY>", ConversationHistoryPrompt)
@@ -1699,7 +1794,7 @@ local function NPCSpeak(character, messageType, message, identifier, delay, extr
 	prompt_header = prompt_header .. "\\\"" .. message .. "\\\""
 
 	-- Write the full prompt to a file for debugging purposes.
-	File.Write(AI_NPC.Path .. "/Last_Prompt.txt", prompt_header .. "\\\"" .. message .. "\\\"")
+	File.Write(AI_NPC.Path .. "/Last_Prompt.txt", prompt_header)
 	
 	local JSONData = AI_NPC.Globals.GetPromptJSON(prompt_header)
 
@@ -1711,7 +1806,7 @@ local function NPCSpeak(character, messageType, message, identifier, delay, extr
 		CharacterSpeechInfo[character.Name].IsSpeaking = true
 		CharacterSpeechInfo[character.Name].LastSpeech = Timer.GetTime()
 		LastSpeech = CharacterSpeechInfo[character.Name].LastSpeech
-		Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) MakeCharacterSpeak(character, nil, character, res, identifier, delay, messageType, add_to_history) end, JSONData, "application/json", { ["Authorization"] = "Bearer " .. AI_NPC.Config.APIKey }, savePath)
+		Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) MakeCharacterSpeak(character, nil, character, res, Identifier("ai_" .. identifier_string), delay, messageType, add_to_history) end, JSONData, "application/json", AI_NPC.Utils.GetAuthHeader(), savePath)
 		return true
 	end
 	
@@ -1725,7 +1820,7 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 	ptable.PreventExecution = false
 
 	-- Check if configuration setting for this feature is turned on.
-	if not AI_NPC.Config.EnableForNPCs or not AI_NPC.Config.EnableChat then
+	if not AI_NPC.Config.EnableUnpromptedChat or not AI_NPC.Config.EnableChat then
 		return
 	end
 	
@@ -1749,14 +1844,15 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 		return
 	end
 				
-	local identifier = ptable['identifier'].ToString()
+	local identifier = ptable['identifier']
+	local identifier_string = identifier.ToString()
 			
 	-- Ignore speech already ran through AI.
-	if #identifier >= 3 and identifier:sub(1, 3) == "ai_" then
-		PrintDebugInfo("AI Speach detected: " .. identifier)
+	if #identifier_string >= 3 and identifier_string:sub(1, 3) == "ai_" then
+		Utils.PrintDebugInfo("AI Speach detected: " .. identifier_string)
 		return
 	elseif CharacterSpeechInfo[instance.Name] and CharacterSpeechInfo[instance.Name].IsSpeaking then
-		PrintDebugInfo("Skipping because character is currently saying something with AI.")
+		Utils.PrintDebugInfo("Skipping because character is currently saying something with AI.")
 		ptable['message'] = ""
 		return
 	end
@@ -1771,25 +1867,25 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 	--end
 
 	-- At this point we are at speach that can be processed via AI.
-	PrintDebugInfo("Non-AI speach detected: '" .. identifier .. ", " .. ptable['message'])	
+	Utils.PrintDebugInfo("Non-AI speach detected: '" .. identifier_string .. ", " .. ptable['message'])	
 				
 	-- Determine if something similar has already been said by this NPC.
 	-- Once an NPC says something with an identifier, Barotrauma holds it in prevAiChatMessages until the minimum delay has been reached.
 	-- So if the identifier itself or the ai_ prefixed identifier are in the prevAiChatMessages queue, this has already been said recently.
 	for ident, ftime in pairs(instance.prevAiChatMessages) do
-		if (IsCharacterStatusDialogueIdentifier(tostring(ident)) and IsCharacterStatusDialogueIdentifier(identifier)) or string.find(ident.ToString(), identifier) then --ident == ptable['identifier'] then
-			PrintDebugInfo("   " .. tostring(ident) .. ", " .. tostring(ftime))--tostring(string.find(ident.ToString(), ptable['identifier'].ToString())))
-			PrintDebugInfo("   " .. Timer.GetTime() .. " - " .. ptable['minDurationBetweenSimilar'] .. " = " .. tostring(Timer.GetTime() - ptable['minDurationBetweenSimilar']))
+		if IsCharacterStatusDialogueIdentifier(identifier) or string.find(ident.ToString(), identifier_string) then --ident == ptable['identifier'] then
+			Utils.PrintDebugInfo("   " .. tostring(ident) .. ", " .. tostring(ftime))--tostring(string.find(ident.ToString(), ptable['identifier'].ToString())))
+			Utils.PrintDebugInfo("   " .. Timer.GetTime() .. " - " .. ptable['minDurationBetweenSimilar'] .. " = " .. tostring(Timer.GetTime() - ptable['minDurationBetweenSimilar']))
 			if (ftime >= Timer.GetTime() - ptable['minDurationBetweenSimilar']) then
-				PrintDebugInfo("   Already said this.")
+				Utils.PrintDebugInfo("   Already said this.")
 				
-				if string.find(identifier, "CharacterIssues") then
+				if string.find(identifier_string, "CharacterIssues") then
 					ptable['message'] = ""
 				end
 				
 				return
 			else
-				PrintDebugInfo("   Can say this.")
+				Utils.PrintDebugInfo("   Can say this.")
 			end
 		--elseif IsCharacterStatusDialogueIdentifier(ident) and IsCharacterStatusDialogueIdentifier(identifier) then
 		--	PrintDebugInfo("   Already said this.")
@@ -1801,8 +1897,8 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 	-- Random chance as determined from the ChanceForNPCSpeach configuration setting.
 	-- Just to reduce token use, if desired.	
 	if math.random(1, 100) >= AI_NPC.Config.ChanceForNPCSpeach then
-		PrintDebugInfo("   Skipping because of random chance.")
-		if string.find(identifier, "CharacterIssues") then
+		Utils.PrintDebugInfo("   Skipping because of random chance.")
+		if string.find(identifier_string, "CharacterIssues") then
 			ptable['message'] = ""
 		end
 		return
@@ -1815,10 +1911,10 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 	--	return
 	--end
 	
-	local probability, delay, msg, extrainfo = GetAdjustedNPCSpeach(ptable['message'], identifier, minDurationBetweenSimilar, instance)
+	local probability, delay, msg, extrainfo = GetAdjustedNPCSpeach(ptable['message'], identifier, ptable['minDurationBetweenSimilar'], instance)
 	if math.random(1, 100) >= probability then
-		PrintDebugInfo("   Skipping because of low probability.")
-		if string.find(identifier, "CharacterIssues") then
+		Utils.PrintDebugInfo("   Skipping because of low probability.")
+		if string.find(identifier_string, "CharacterIssues") then
 			ptable['message'] = ""
 		end
 		return
@@ -1832,9 +1928,9 @@ Hook.Patch('Barotrauma.Character', 'Speak', function(instance, ptable)
 	-- Send the message to AI for transformation.
 	-- If it returns true, it means the NPC chat has been sent to AI. Once the response has been received, that response function will call this Speak hook again
 	-- with the identifier starting with "ai_", which will be ignored by this function.
-	PrintDebugInfo("   Attempting to run through AI.")
+	Utils.PrintDebugInfo("   Attempting to run through AI.")
 	--  ptable['messageType']
-	local spoke = NPCSpeak(instance, ChatMessageType.Radio, msg, "ai_"..identifier, delay, extrainfo, addToHistory)
+	local spoke =  AI_NPC.Globals.NPCSpeak(instance, ChatMessageType.Radio, msg, identifier, delay, extrainfo, addToHistory)
 	
 	-- This prevents the original message from being processed by the Barotrauma.Character.Speak() function.
 	-- So it won't be spoken or added to the character's prevAiChatMessageQueue.
@@ -1867,12 +1963,12 @@ public void Speak(string message, ChatMessageType? messageType = null, float del
 	aiChatMessageQueue.Add(new AIChatMessage(message, messageType, identifier, delay));
 }--]]
 
-local function BuildPlayerPrompt(source, character, msg, orderInfo)
+local function BuildPlayerPrompt(source, character, msg, orderInfo, memoryInfo)
 	local prompt_header = AI_NPC.Config.PromptInstructions
 	prompt_header = prompt_header .. " <CUSTOM_INSTRUCTIONS>\\n\\n"
-	prompt_header = prompt_header .. "<LANGUAGE> <DEMOGRAPHICS> <PROFILE> <MISSIONS> <LOCATION> <ORDERS> <SUBMARINE> <INVENTORY> <HEALTH>\\n\\n<SOURCE> <CONVERSATION_HISTORY>"
+	prompt_header = prompt_header .. "<LANGUAGE> <DEMOGRAPHICS> <PROFILE> <MISSIONS> <LOCATION> <ORDERS> <SUBMARINE> <INVENTORY> <HEALTH> <MEMORY> <SOURCE> <CONVERSATION_HISTORY>"
 
-	local CustomInstructionsPrompt = BuildCustomInstructionsPrompt(character)
+	local CustomInstructionsPrompt = BuildCustomInstructionsPrompt()
 	prompt_header = prompt_header:gsub("<CUSTOM_INSTRUCTIONS>", CustomInstructionsPrompt)
 
 	local LanguagePrompt = BuildLanguagePrompt(character)
@@ -1900,7 +1996,7 @@ local function BuildPlayerPrompt(source, character, msg, orderInfo)
 		prompt_header = prompt_header:gsub("<ORDERS>", OrdersPrompt)
 	end
 	
-	local MissionsPrompt = BuildMissionsPrompt(source, character)
+	local MissionsPrompt = BuildMissionsPrompt(character)
 	prompt_header = prompt_header:gsub("<MISSIONS>", MissionsPrompt)
 
 	local HealthPrompt = BuildHealthPrompt(character)
@@ -1908,7 +2004,13 @@ local function BuildPlayerPrompt(source, character, msg, orderInfo)
 
 	local SourcePrompt = BuildSourcePrompt(source, character)
 	prompt_header = prompt_header:gsub("<SOURCE>", SourcePrompt)
-	
+
+	if AI_NPC.Config.EnableNPCMemories and #memoryInfo > 0 then
+		prompt_header = prompt_header:gsub("<MEMORY>", memoryInfo)
+	else
+		prompt_header = prompt_header:gsub("<MEMORY>", "")
+	end
+
 	local ConversationHistoryPrompt = BuildConversationHistoryPrompt(character)
 	prompt_header = prompt_header:gsub("<CONVERSATION_HISTORY>", ConversationHistoryPrompt)
 	
@@ -1920,32 +2022,32 @@ local function BuildPlayerPrompt(source, character, msg, orderInfo)
 	return prompt_header
 end
 
-function AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, orderInfo)
-	local prompt = BuildPlayerPrompt(source, character, msg, orderInfo)
-	local JSONData = AI_NPC.Globals.GetPromptJSON(prompt)
-	
+function AI_NPC.Globals.ProcessPlayerSpeach(source, character, msg, chatType, orderInfo, memoryInfo)
+	local prompt = BuildPlayerPrompt(source, character, msg, orderInfo, memoryInfo)
 	File.Write(AI_NPC.Path .. "/Last_Prompt.txt", prompt)
-	local savePath = AI_NPC.Path .. "/HTTP_Response.txt" -- Save HTTP response to a file for debugging purposes.
+	
 	-- Send the prompt to API and process the output in MakeCharacterSpeak.
-	CharacterSpeechInfo[character.Name].IsSpeaking = true
-	if Utils.ValidateAPISettings() then
-		Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) MakeCharacterSpeak(source, msg, character, res, "ai_dialogaffirmative", 0.0, chatType, true) end, JSONData, "application/json", { ["Authorization"] = "Bearer " .. AI_NPC.Config.APIKey }, savePath)
+	if AI_NPC.Config.EnableChat and Utils.ValidateAPISettings() then
+		CharacterSpeechInfo[character.Name].IsSpeaking = true
+		local JSONData = AI_NPC.Globals.GetPromptJSON(prompt)
+		local savePath = AI_NPC.Path .. "/HTTP_Response.txt" -- Save HTTP response to a file for debugging purposes.
+		Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) MakeCharacterSpeak(source, msg, character, res, Identifier("ai_dialogaffirmative"), 0.0, chatType, true) end, JSONData, "application/json", AI_NPC.Utils.GetAuthHeader(), savePath)
 	end
 end
 
-local function SendPlayerMessage(client, character, msg, chattype, source)
+function AI_NPC.Globals.SendPlayerMessage(client, character, msg, chattype, source)
 	if not CharacterSpeechInfo[character.Name] then
 		CharacterSpeechInfo[character.Name] = {IsSpeaking = false, LastSpeech = 0.0}
 	end
 
-	ModerateInput(source, msg, character, prompt_header, chattype);
+	ModerateInput(source, msg, character, chattype);
 
 	-- Make the chat message prettier in the chatbox.
 	if SERVER then
 		local firstName = string.match(character.Name, "%S+")
 		Game.SendMessage(firstName .. ', ' .. msg, chattype, client, source)
 		return true
-	elseif AI_NPC.Config.UsePrefixInSP then
+	elseif Game.IsSingleplayer then
 		local firstName = string.match(character.Name, "%S+")
 		local chat_message = ChatMessage.Create(source.Name, firstName .. ', ' .. msg, chattype, client)
 		Game.GameSession.CrewManager.AddSinglePlayerChatMessage(chat_message)
@@ -2001,7 +2103,7 @@ if SERVER then
 
 			-- Continue only if a valid character was found.
 			if character then
-				local ret = SendPlayerMessage(client, character, msg, chattype, source)
+				local ret = AI_NPC.Globals.SendPlayerMessage(client, character, msg, chattype, source)
 				return ret
 			end
 		end
@@ -2020,7 +2122,7 @@ else
 		end
 
 		-- Skip empty messages and messages that don't start with !.
-		if #message <= 1 or (AI_NPC.Config.UsePrefixInSP and message:sub(1, 1) ~= "!") then
+		if #message <= 1 or (AI_NPC.Config.UsePrefixInSingleplayer and message:sub(1, 1) ~= "!") then
 			return false
 		end
 	
@@ -2036,7 +2138,7 @@ else
 		
 		-- Strip "!" designator from the first word to get the NPC name.
 		local npcName = ""
-		if AI_NPC.Config.UsePrefixInSP then
+		if AI_NPC.Config.UsePrefixInSingleplayer then
 			npcName = words[1]:sub(2)
 		else
 			npcName = words[1]
@@ -2049,7 +2151,7 @@ else
 
 			-- Continue only if a valid character was found.
 			if character then
-				local ret = SendPlayerMessage(client, character, msg, chattype, source)
+				local ret = AI_NPC.Globals.SendPlayerMessage(client, character, msg, chattype, source)
 				return ret
 			end
 		end
@@ -2063,7 +2165,7 @@ end
 -- so it is not blocked by the return value of the chatMessage hook.
 if Game.IsSingleplayer then
 	Hook.Patch('Barotrauma.Character', 'ShowSpeechBubble', function(instance, ptable)
-		if AI_NPC.Config.UsePrefixInSP and ptable['text']:sub(1,1) == '!' then 
+		if AI_NPC.Config.UsePrefixInSingleplayer and ptable['text']:sub(1,1) == '!' then 
 			ptable.PreventExecution = true
 		else
 			ptable.PreventExecution = false
@@ -2110,7 +2212,7 @@ Hook.Add("think", "timer", function()
 end)]]--
 
 --[[if CSActive then 
-	--TODO: Experimental.
+	-- TODO: Experimental.
 	Hook.Patch('Barotrauma.CrewManager', 'CreateRandomConversation', function(instance, ptable) 
 		ptable.PreventExecution = false
 		
@@ -2133,3 +2235,32 @@ end)]]--
 		--print(str)
 	end, Hook.HookMethodType.After)
 end]]--
+
+-- Experimental code for capturing a screenshot of the submarine.
+--[[LuaUserData.RegisterType("AI_NPCs.ImageCapture")
+local ImageCapture = LuaUserData.CreateStatic("AI_NPCs.ImageCapture", true)
+-- Define hotkey
+local hotkey = Keys.F5
+
+-- Function to capture the submarine image
+local function captureSubmarineImage()
+    local width = 2560	
+    local height = 1440
+    local filepath = AI_NPC.Path .. "/SubmarineScreenshot.png"
+
+    -- Call the C# method
+    --local method = ImageCapture.CreateImage
+    --if method ~= nil then
+	ImageCapture.CreateImage(width, height, filepath)
+        --print("Screenshot saved successfully at: " .. filepath)
+    --else
+    --    print("Error: Could not call CreateImage function.")
+    --end
+end
+
+-- Hook function to check for hotkey press
+Hook.Add("think", "CaptureHotkeyHandler", function()
+    if PlayerInput.KeyHit(hotkey) then
+        captureSubmarineImage()
+    end
+end)]]--

@@ -47,10 +47,10 @@ end
 -- Writes the mission summaries from the AI endpoint to the MissionsFile.
 local function GetMissionSummaries(res)
 
-	local missions = Utils.GetAPIResponse(res)
+	local missions = Utils.GetAPIResponse(AI_NPC.Config.APIEndpoint, res)
 	
 	if string.len(missions) > 0 then
-		Missions.CurrentMissions = missions
+		Missions.CurrentMissions = FixMissionText(missions)
 		
 		-- Write to file.
 		if File.DirectoryExists(SaveData.CurrentSaveDirectory) then
@@ -76,8 +76,8 @@ function Missions.LoadMissions(filename, fromFile)
 		-- If file exists, load from file.
 		if fromFile and File.DirectoryExists(SaveData.CurrentSaveDirectory) and File.Exists(Missions.MissionsFile) then
 			print("Reading missions from file.")
-			Missions.CurrentMissions = File.Read(Missions.MissionsFile)
-		elseif ValidateAPISettings() then
+			Missions.CurrentMissions = FixMissionText(File.Read(Missions.MissionsFile))
+		elseif Utils.ValidateAPISettings() then
 			local prompt_header = "Summarize these barotrauma missions, remove location names. One taciturn sentence each, avoid list structures: "
 				
 			local data = {
@@ -92,7 +92,8 @@ function Missions.LoadMissions(filename, fromFile)
 			
 			JSONData = json.serialize(data)
 			
-			Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) GetMissionSummaries(res) end, JSONData, "application/json", { ["Authorization"] = "Bearer " .. AI_NPC.Config.APIKey }, savePath)
+			local savePath = AI_NPC.Path .. "/HTTP_Response_Missions.txt" -- Save HTTP response to a file for debugging purposes.
+			Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) GetMissionSummaries(res) end, JSONData, "application/json", AI_NPC.Utils.GetAuthHeader(), savePath)
 		end
 	else
 		-- Delete missions file.

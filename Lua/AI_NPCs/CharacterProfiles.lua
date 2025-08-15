@@ -8,12 +8,13 @@ if CLIENT and Game.IsMultiplayer then return end
 -- Register HashSet<Identifier> so that it can be used when removing unlocked talents.
 --LuaUserData.RegisterType("System.Collections.Generic.HashSet`1[[Barotrauma.Identifier,BarotraumaCore]]")
 
+-- Register NPCPersonalityTrait so that it can be read.
+LuaUserData.RegisterType("Barotrauma.NPCPersonalityTrait")
+
+local Globals = AI_NPC.Globals
 local Utils = AI_NPC.Utils
 local SaveData = AI_NPC.SaveData
 
-SaveData.SavedCharactersFile = "" 
-
---TODO: Possibly add map seed for non-crew and non-special NPCs.
 if AI_NPC.Config.UseCharacterProfiles then 
 
 	-- Load the pre-generated NPC profiles.
@@ -49,7 +50,7 @@ if AI_NPC.Config.UseCharacterProfiles then
 
 	-- Gets a random profile.
 	-- If guaranteed is true, a profile will be returned if one is available.
-	function GetRandomProfile(personality, role, crew, guaranteed)
+	local function GetRandomProfile(personality, role, crew, guaranteed)
 		
 		local rand = math.random(1, 100)
 		
@@ -104,13 +105,12 @@ if AI_NPC.Config.UseCharacterProfiles then
 	
 	-- Gets the information required to select a profile from a character, calls GetRandomProfile() to get the profile, and then
 	-- writes it to the SavedCharactersFile.
-	function AssignProfile(character, guaranteed)
+	function AI_NPC.Profiles.AssignProfile(character, guaranteed)
 		if not character.Info.PersonalityTrait or not character.Info.PersonalityTrait.DisplayName then
 			AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] =
 			{
 				["Description"] = "",
 				["Style"] = ""
-				--["MapSeed"] = ""
 			}
 			
 			-- Write this profile into the SavedCharactersFile to preserve it.
@@ -118,29 +118,18 @@ if AI_NPC.Config.UseCharacterProfiles then
 			return
 		end
 		
-		local role = AI_NPC.Utils.GetRole(character)
-
-		-- TODO: Experimental code for saving character with map seed.
-		--[[local map_seed = ""
-		-- If it's a random non-special NPC, save the map seed.
-		if CLIENT or Game.ServerSettings.GameModeIdentifier == "multiplayercampaign" then
-			if not character.IsOnPlayerTeam and not UniqueProfiles[character.Name] then
-				map_seed = Game.GameSession.GameMode.Map.Seed
-			end
-		end]]--
-
+		local role, use_skill = Utils.GetRole(character)
 		local personality = string.lower(character.Info.PersonalityTrait.DisplayName.Value)
-		local profile, style = GetRandomProfile(personality, string.lower(role), character.IsOnPlayerTeam, guaranteed)
+		local profile, style = GetRandomProfile(personality, role, character.IsOnPlayerTeam, guaranteed)
 
 		AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] =
 		{
 			["Description"] = profile,
 			["Style"] = style
-			--["MapSeed"] = map_seed
 		}
 		
 		-- Give talent.
-		--character.GiveTalent("mytalent", true)
+		--character.GiveTalent("herbalist", true)
 		--character.Info.UnlockedTalents.Remove("mytalent")
 		--if SERVER then
 		--	Networking.CreateEntityEvent(character, UpdateTalentsEventData);

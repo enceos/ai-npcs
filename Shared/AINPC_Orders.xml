@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Orders>
+	<Order name="Chat Commands" identifier="chat_commands"
+		assignmentpriority="90"
+		category="maintenance"
+		mustmanuallyassign="false"
+		coloredwhencontrollinggiver="true">
+		<Sprite name="Command_Chat" texture="Content/UI/CommandUIBackground.png" sourcerect="128,896,128,128"/>
+	</Order>
+</Orders>
