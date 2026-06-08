@@ -2,13 +2,16 @@
 	Memories - System for storing and retrieving memories using embeddings from an API.
 --]]
 
+AI_NPC.Memories = AI_NPC.Memories or {}
+
 -- Lets this run if on the server-side, if it's multiplayer, doesn't let it run on the client, and if it's singleplayer, lets it run on the client.
 if CLIENT and Game.IsMultiplayer then return end
 
 local Utils = AI_NPC.Utils
 local SaveData = AI_NPC.SaveData
+local AI_Providers = AI_NPC.AI_Providers
 
--- More verbose console output for orders debug mode.
+-- More verbose console output for memory debug mode.
 local function PrintMemoryDebugInfo(msg)
 	if AI_NPC.Config.DebugMemories then
 		print("[Memory] " .. msg)
@@ -17,16 +20,10 @@ end
 
 -- Helper to get full memory path for a character.
 local function GetMemoryFile(character)
-    local character_directory = string.format("%s/%s - %s", SaveData.CurrentSaveDirectory, tostring(character.Info.GetIdentifierUsingOriginalName()), character.Info.OriginalName)
-    return character_directory .. "/memories.json"
-end
+    local character_directory = SaveData.GetCharacterSaveDirectory(character)
+	if not character_directory then return nil end
 
-local function GetMemoryAuthHeader()
-	if AI_NPC.Config.MemoryAPIKey then
-		return { ["Authorization"] = "Bearer " .. AI_NPC.Config.MemoryAPIKey }
-	else
-		return nil
-	end
+    return character_directory .. "/memories.json"
 end
 
 -- Compute cosine similarity between two vectors.
@@ -40,51 +37,26 @@ local function CosineSimilarity(v1, v2)
     return dot / (math.sqrt(norm1) * math.sqrt(norm2))
 end
 
-local function GetEmbeddingFromAPIResponse(endpoint, str)
-    local success, data = pcall(json.parse, str)
-    if not success then
-        print(AI_NPC.Utils.MakeErrorText("Error parsing embedding JSON: " .. tostring(data)))
-        print(AI_NPC.Utils.MakeErrorText("Raw response: " .. tostring(str)))
-        return nil
-    end
+local function GetEmbeddingAsync(text, callback)
+	local EmbeddingsProvider = AI_NPC.AI_Providers.CreateForPurpose("embeddings")
 
-    if data["error"] then
-        print(AI_NPC.Utils.MakeErrorText("Error from embedding API: " .. data["error"]["message"]))
-        if data["error"]["code"] == "insufficient_quota" then
-            print(AI_NPC.Utils.MakeErrorText("You are out of credits on your API or proxy account."))
-        end
-        return nil
-    end
+	local params = { input = text }
+	local req, err = EmbeddingsProvider:PrepareRequest("embeddings", params)
 
-    if not data["data"] or not data["data"][1] or not data["data"][1]["embedding"] then
-        print(AI_NPC.Utils.MakeErrorText("Embedding missing in API response. Full response:\n" .. tostring(str)))
-        return nil
-    end
-    
-	if data["usage"] and data["usage"]["prompt_tokens"] then
-		local prompt_tokens = data["usage"]["prompt_tokens"]
-        AI_NPC.Globals.tokens_used_this_session[endpoint] = (AI_NPC.Globals.tokens_used_this_session[endpoint] or 0) + prompt_tokens
-
-		-- Print token usage information to console.
-		print("Prompt Tokens: " .. prompt_tokens)
-		print("Total for " .. endpoint .. ": " .. tostring(AI_NPC.Globals.tokens_used_this_session[endpoint]))
+	if not req then
+		Utils.PrintErrorText(err or "Unable to prepare embeddings request.")
+		return false
 	end
 
-    return data["data"][1]["embedding"]
-end
-
-local function GetEmbeddingAsync(text, callback)
-    local jsonBody = json.serialize({ input = text, model = AI_NPC.Config.MemoryEmbeddingModel, dimensions = tonumber(AI_NPC.Config.MemoryVectorDimensions) })
-
     local savePath = AI_NPC.Path .. "/HTTP_Memory_Embedding.txt" -- Save HTTP response to a file for debugging purposes.
-    Networking.HttpPost(AI_NPC.Config.MemoryAPIEndpoint, function(res)
-        local embeddings = GetEmbeddingFromAPIResponse(AI_NPC.Config.MemoryAPIEndpoint, res)
+    Networking.HttpPost(req.endpoint, function(res)
+        local embeddings = ParseEmbeddingsResponse(res)
         if embeddings then
             callback(embeddings)
         else
             callback(nil)
         end
-    end, jsonBody, "application/json", GetMemoryAuthHeader(), savePath)
+    end, req.body, req.content_type, req.header, savePath)
 end
 
 -- Gets an embedding for a given text, writes it into a single character's memory file.
@@ -94,6 +66,7 @@ function AI_NPC.Memories.AddMemoryAsync(character, text, importance, type)
     GetEmbeddingAsync(text, function(vector)
         if not vector then
             PrintMemoryDebugInfo("Failed to get embedding for memory: " .. text)
+            return
         end
 
         local memory = {
@@ -105,7 +78,7 @@ function AI_NPC.Memories.AddMemoryAsync(character, text, importance, type)
         }
 
         local path = GetMemoryFile(character)
-        local list = File.Exists(path) and json.parse(File.Read(path)) or {}
+        local list = path and File.Exists(path) and json.parse(File.Read(path)) or {}
         table.insert(list, memory)
         File.Write(path, json.serialize(list))
         PrintMemoryDebugInfo("Memory added for " .. character.Name .. ": " .. text)
@@ -136,7 +109,7 @@ function AI_NPC.Memories.AddSharedMemoryAsync(characters, text, importance, type
         -- Write into each character's memory file.
         for _, character in ipairs(characters) do
             local path = GetMemoryFile(character)
-            local list = File.Exists(path) and json.parse(File.Read(path)) or {}
+            local list = path and File.Exists(path) and json.parse(File.Read(path)) or {}
             table.insert(list, memory)
             File.Write(path, json.serialize(list))
             PrintMemoryDebugInfo("Shared memory added to " .. character.Name .. ": " .. text)
@@ -152,7 +125,7 @@ function AI_NPC.Memories.BuildMemoryPromptAsync(character, source, msg, callback
     end
 
     local memory_file = GetMemoryFile(character)
-    if not File.Exists(memory_file) then
+    if not memory_file or not File.Exists(memory_file) then
         callback("") return
     end
 
@@ -201,7 +174,7 @@ end
 
 function AI_NPC.Memories.RemoveMemories(character, level)
     local path = GetMemoryFile(character)
-    if not File.Exists(path) then return end
+    if not path or not File.Exists(path) then return end
 
     if level == nil then
         File.Delete(path)
