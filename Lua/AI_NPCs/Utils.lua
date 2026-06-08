@@ -2,6 +2,10 @@
 	Utils - Short utility functions.
 --]]
 
+AI_NPC.Utils = AI_NPC.Utils or {}
+
+local EntityReservations = AI_NPC.EntityReservations
+
 -- Lets this run if on the server-side, if it's multiplayer, doesn't let it run on the client, and if it's singleplayer, lets it run on the client.
 --if CLIENT and Game.IsMultiplayer then return end
 
@@ -74,6 +78,28 @@ function AI_NPC.Utils.ShallowCopyTable(originalTable)
 	return copiedTable
 end
 
+function AI_NPC.Utils.DeepCopyTable(obj, seen)
+  if type(obj) ~= "table" then
+    return obj
+  end
+
+  -- handle shared references / cycles
+  if seen and seen[obj] then
+    return seen[obj]
+  end
+
+  local s = seen or {}
+  local res = {}
+  s[obj] = res
+
+  for k, v in pairs(obj) do
+    res[AI_NPC.Utils.DeepCopyTable(k, s)] = AI_NPC.Utils.DeepCopyTable(v, s)
+  end
+
+  -- copy metatable too
+  return setmetatable(res, getmetatable(obj))
+end
+
 -- Returns true if the table contains the string.
 function AI_NPC.Utils.FindStringInTable(tbl, str)
 	for _, element in ipairs(tbl) do
@@ -134,6 +160,7 @@ function AI_NPC.Utils.Round(num, numDecimalPlaces)
     local mult = 10^(numDecimalPlaces or 0)
     return math.floor(num * mult + 0.5) / mult
 end
+
 -- More verbose console output in debug mode.
 function AI_NPC.Utils.PrintDebugInfo(msg)
 	if AI_NPC.Config.DebugMode then
@@ -157,9 +184,52 @@ function AI_NPC.Utils.FindValidCharacter(targetname, canspeak)
 	return nil
 end
 
+function AI_NPC.Utils.FindCrewBotToOrder(source, roleId)
+	local best_character = nil
+	local best_character_priority = 0
+
+	for other in Character.GetFriendlyCrew(source) do
+		local role = string.lower(other.JobIdentifier.Value)
+		
+		-- Find a matching human bot that's alive and can speak and can hear the message.
+		if (roleId == "crew" or role == roleId)
+			and other.IsHuman 
+			and other.IsBot 
+			and not other.IsDead 
+			and not other.IsUnconscious 
+			and other.CanHearCharacter(source) 
+		then
+			local sameRoom = other.IsInSameRoomAs(source)
+
+			local idle = other.AIController and LuaUserData.IsTargetType(other.AIController, "Barotrauma.HumanAIController") 
+						and LuaUserData.IsTargetType(other.AIController.ObjectiveManager.CurrentObjective, "Barotrauma.AIObjectiveIdle")
+
+			local canSpeak = other.CanSpeak
+
+			local current_priority = 1
+			if sameRoom then current_priority = current_priority + 1 end
+			-- Prioritize idle characters.
+			if idle then current_priority = current_priority + 2 end
+			-- Prioritize characters that aren't handcuffed.
+			if not other.LockHands then current_priority = current_priority + 1 end
+			if canSpeak then current_priority = current_priority + 1 end
+
+			-- Update best character.
+			if current_priority > best_character_priority then
+				best_character = other
+				best_character_priority = current_priority
+			end
+		end
+	end
+
+	return best_character
+end
+
 function AI_NPC.Utils.FindBestBotToSpeakTo(source, target)
 	local best_character = nil
 	local best_character_priority = 0
+
+	target = string.lower(target)
 
 	for _, entity in pairs(Character.CharacterList) do
 		local nameMatch = string.find(string.lower(entity.Name), target)
@@ -214,6 +284,90 @@ function AI_NPC.Utils.FindBestBotToSpeakTo(source, target)
 	return best_character
 end
 
+-- Parses a player chat command like "!John hello" or "!John Doe hello" and
+-- returns the addressed bot plus the remaining message text. This accepts the
+-- full character name, the first word of the name, or the last word of the name.
+function AI_NPC.Utils.FindAddressedBotMessage(source, message, usePrefix)
+	if not message or #message == 0 then return nil, nil end
+
+	local content = AI_NPC.Utils.TrimSurroundingWhitespace(message)
+	if usePrefix then
+		if #content <= 1 or content:sub(1, 1) ~= "!" then return nil, nil end
+		content = content:sub(2)
+	else
+		-- In singleplayer without prefix, also tolerate a leading ! if the player types one.
+		if content:sub(1, 1) == "!" then content = content:sub(2) end
+	end
+
+	content = AI_NPC.Utils.TrimSurroundingWhitespace(content)
+	if #content == 0 then return nil, nil end
+
+	local contentLower = string.lower(content)
+	local best_character = nil
+	local best_message = nil
+	local best_priority = 0
+
+	local function getRestIfAliasMatches(alias)
+		if not alias or alias == "" then return nil end
+		if contentLower:sub(1, #alias) ~= alias then return nil end
+
+		-- Require a word boundary after the alias so "Ann" doesn't match "Anna".
+		local nextChar = contentLower:sub(#alias + 1, #alias + 1)
+		if nextChar ~= "" and not nextChar:match("[%s%p]") then return nil end
+
+		local rest = content:sub(#alias + 1)
+		-- Allow natural addressing punctuation: "!John, status" / "!John: status".
+		rest = rest:gsub("^[%s%p]+", "")
+		rest = AI_NPC.Utils.TrimSurroundingWhitespace(rest)
+		if #rest == 0 then return nil end
+		return rest
+	end
+
+	for _, entity in pairs(Character.CharacterList) do
+		if entity.IsHuman
+			and entity.IsBot
+			and not entity.IsDead
+			and not entity.IsUnconscious
+			and entity.CanSpeak
+			and entity.CanHearCharacter(source)
+		then
+			local sameRoom = entity.IsInSameRoomAs(source)
+			local sameCrew = HumanAIController.IsFriendly(source, entity, true)
+			local friendly = HumanAIController.IsFriendly(source, entity, false)
+
+			local base_priority = 1
+			if friendly then base_priority = 2 end
+			if sameCrew then base_priority = 3 end
+			if sameCrew and sameRoom then base_priority = 4 end
+
+			local fullName = string.lower(entity.Name)
+			local firstName, lastName = string.match(fullName, "(%S+)%s*(%S*)")
+			if firstName == "" then firstName = nil end
+			if lastName == "" then lastName = nil end
+
+			local aliases = {
+				{ name = fullName, priority = 20 },
+				{ name = firstName, priority = 10 },
+				{ name = lastName, priority = 10 }
+			}
+
+			for _, alias in ipairs(aliases) do
+				local rest = getRestIfAliasMatches(alias.name)
+				if rest then
+					local current_priority = alias.priority + base_priority
+					if current_priority > best_priority then
+						best_character = entity
+						best_message = rest
+						best_priority = current_priority
+					end
+				end
+			end
+		end
+	end
+
+	return best_character, best_message
+end
+
 function AI_NPC.Utils.ExtractTextBetweenSecondQuotes(message)
     local quoteCount = 0
     local startPos, endPos
@@ -234,6 +388,37 @@ function AI_NPC.Utils.ExtractTextBetweenSecondQuotes(message)
     else
         return message
     end
+end
+
+-- TODO: See if there is a better way to do this.
+function AI_NPC.Utils.GetCharacterFaction(character)
+	local character_submarine = nil
+	for submarine in Submarine.Loaded do
+		if submarine.TeamID == character.TeamID then
+			character_submarine = submarine
+			break;
+		end
+	end
+				
+	local location = Game.GameSession.StartLocation
+	if character_submarine and character_submarine.Info and character_submarine.Info.IsOutpost and location and location.Faction then
+		return tostring(location.Faction.Prefab.Name.Value)
+	else
+		return ""
+	end
+end
+
+function AI_NPC.Utils.GetCrewByRole(character, roleId)
+	local crew = {}
+	local role_counts = {}
+	for other in Character.GetFriendlyCrew(character) do
+		local role = string.lower(other.JobIdentifier.Value)
+		if roleId == "crew" or role == roleId then
+			table.insert(crew, other)
+		end
+		role_counts[roleId] = (role_counts[roleId] or 0) + 1
+	end
+	return crew, role_counts
 end
 
 -- Splits a block of text into more manageable size chunks. Attempts to split on periods, question marks, or exclamation points.
@@ -310,13 +495,30 @@ function AI_NPC.Utils.GetRole(character)
 		end
 	end
 
-	-- If it's a bandit.
-	if role == "" and character.HumanPrefab and character.HumanPrefab.Identifier == "bandit" then
-		role = "bandit"
+	-- If it's a bandit or hostage.
+	if role == "" and character.HumanPrefab then
+		if character.HumanPrefab.Identifier == "bandit" then
+			role = "bandit"
+		elseif character.HumanPrefab.Identifier == "hostage" then
+			role = "hostage"
+		end
 	end
 
-	-- Get their role from their job, if it's not a hidden NPC job like 'structuredefender'.
-	if role == "" and character.Info and character.Info.Job and not character.Info.Job.Prefab.HiddenJob then
+	-- If it has a hidden job.
+	if role == "" and character.Info and character.Info.Job then
+		if character.Info.Job.Prefab.HiddenJob then
+			local job = tostring(character.Info.Job.Prefab.Identifier.Value)
+			if job == "outpostsecurityofficer" then
+				role = "security officer"
+			elseif job == "vipsecurityofficer" then
+				role = "security officer"
+				--role = "vip's bodyguard"
+			end
+		end
+	end
+	
+	-- Fallback to regular job assignment.
+	if role == "" then 
 		role = string.lower(character.JobIdentifier.Value)
 		use_skill = true
 
@@ -329,7 +531,7 @@ function AI_NPC.Utils.GetRole(character)
 			role = "doctor"
 		end
 	end
-	
+
 	return role, use_skill
 end
 
@@ -385,6 +587,9 @@ function AI_NPC.Utils.FindItemOnAnyFriendlySubmarine(character, target, target_t
 		-- Temporary exclude wire.
 		--if string.find(string.lower(item.Name), "wire") then goto continue end
 
+		--Exclude reserved.
+		if EntityReservations.IsReserved(item, "getitem", character) then goto continue end
+
 		-- Skip if ammo is excluded and the item is ammo.
 		-- This looks for bullets in gun magazines like assaultrifleround.
 		if projectile and
@@ -406,7 +611,7 @@ function AI_NPC.Utils.FindItemOnAnyFriendlySubmarine(character, target, target_t
 		end
 
 		-- Apply matching filters.
-		if matchScore == 0 and not exact_match_only then
+		if matchScore <= 0 and not exact_match_only then
 			goto continue
 		end
 
@@ -414,8 +619,11 @@ function AI_NPC.Utils.FindItemOnAnyFriendlySubmarine(character, target, target_t
 			goto continue
 		end
 
+		-- If the requested item exactly matches a display name or prefab identifier,
+		-- keep only that exact prefab. This prevents substring matches such as
+		-- "Titanium-Aluminum Alloy" winning over plain "Titanium" because of price.
 		if name == target or id == target then
-			--exact_match = item.Prefab.Identifier.Value
+			exact_match = item.Prefab.Identifier.Value
 		end
 
 		if useInventory then
@@ -495,7 +703,9 @@ function AI_NPC.Utils.FindItemOnAnyFriendlySubmarine(character, target, target_t
 		end
 
 		-- If both are equipment: sort by price.
-		if aiIsEquip and biIsEquip and ai.Prefab.DefaultPrice.Price ~= bi.Prefab.DefaultPrice.Price then
+		if aiIsEquip and biIsEquip 
+		and ai.Prefab.DefaultPrice and bi.Prefab.DefaultPrice 
+		and ai.Prefab.DefaultPrice.Price ~= bi.Prefab.DefaultPrice.Price then
 			return ai.Prefab.DefaultPrice.Price > bi.Prefab.DefaultPrice.Price
 		end
 
@@ -512,88 +722,83 @@ function AI_NPC.Utils.FindItemOnAnyFriendlySubmarine(character, target, target_t
 	return found_items
 end
 
--- Parse the HTTP reponse to get the data from the API.
-function AI_NPC.Utils.GetAPIResponse(endpoint, str)
-	local success, data = pcall(json.parse, str)
-	if not success then
-		print(AI_NPC.Utils.MakeErrorText("Error parsing JSON: " .. data))
-		print(AI_NPC.Utils.MakeErrorText("Reason: " .. str))
-		return ""
-	end
-	
-	if data["error"] then
-		print(AI_NPC.Utils.MakeErrorText("Error received from API: " .. data["error"]["message"]))
-		if data["error"]["code"] and data["error"]["code"] == "insufficient_quota" then
-			print(AI_NPC.Utils.MakeErrorText("This means you have to add credits to your API account. It is not a bug with the AI NPCs mod."))
-		end
-		return ""
-	end
+function AI_NPC.Utils.WordToNumber(input)
+    local map = {
+        one = 1,
+        two = 2,
+        three = 3,
+        four = 4,
+        five = 5,
+        six = 6,
+        seven = 7,
+        eight = 8,
+        nine = 9,
+        ten = 10,
+        eleven = 11,
+        twelve = 12,
+        thirteen = 13,
+        fourteen = 14,
+        fifteen = 15,
+        sixteen = 16,
+        seventeen = 17,
+        eighteen = 18,
+        nineteen = 19,
+        twenty = 20
+    }
 
-	local content = data["choices"][1]["message"]["content"]
+    -- Normalize input: convert to string, lowercase, trim spaces.
+    local str = tostring(input):lower():gsub("^%s*(.-)%s*$", "%1")
 
-	if data["usage"] and data["usage"]["prompt_tokens"] and data["usage"]["completion_tokens"] then
-		local prompt_tokens = data["usage"]["prompt_tokens"]
-		local completion_tokens = data["usage"]["completion_tokens"]
-		AI_NPC.Globals.tokens_used_this_session[endpoint] = (AI_NPC.Globals.tokens_used_this_session[endpoint] or 0) + prompt_tokens + completion_tokens
-		
-		-- Print token usage information to console.
-		print("Prompt Tokens: " .. prompt_tokens)
-		print("Result Tokens: " .. completion_tokens)
-		print("Total: " .. prompt_tokens + completion_tokens)
-		print("Total for " .. endpoint .. ": " .. tostring(AI_NPC.Globals.tokens_used_this_session[endpoint]))
-	end
+    -- Check if it's already a number.
+    local num = tonumber(str)
+    if num and num >= 1 and num <= 20 then
+        return math.floor(num)
+    end
 
-	return content
+    -- Otherwise try lookup.
+    return map[str]
 end
 
-function AI_NPC.Utils.ValidateAPISettings()
-    -- Check if the session token cap has been exceeded.
-    --if AI_NPC.Config.SessionTokenCap ~= -1 and AI_NPC.Globals.tokens_used_this_session >= AI_NPC.Config.SessionTokenCap then
-    --    print(AI_NPC.Utils.MakeErrorText("Token limit for this session has been exceeded."))
-	--	print(AI_NPC.Utils.MakeErrorText("Use the \"" .. AI_NPC.CmdPrefix .. "setconfig SessionTokenCap [value]\" command to increase it!"))
-		--[[if Game.IsSingleplayer then
-			print(AI_NPC.Utils.MakeErrorText("Or reset the current usage for this session by reloading Lua with the \"cl_reloadlua\" command."))
-		else
-			print(AI_NPC.Utils.MakeErrorText("Or reset the current usage for this session by reloading Lua with the \"reloadlua\" command."))
-		end]]--
-    --    return false
-    --end
+function AI_NPC.Utils.JsonStr(x)
+    if x == nil then return "" end
 
-    -- Check if API endpoint is not set.
-    if string.len(AI_NPC.Config.APIEndpoint) == 0 then
-        print(AI_NPC.Utils.MakeErrorText("No API Endpoint has been set, call to API will not be executed."))
-		print(AI_NPC.Utils.MakeErrorText("Use the \"" .. AI_NPC.CmdPrefix .. "setconfig APIEndpoint [url]\" command to set it!"))
-        return false
+    local t = type(x)
+    if t == "string" then return x end
+    if t == "number" or t == "boolean" then return tostring(x) end
+
+    local function scrub(s)
+        s = tostring(s or "")
+        if s:match("^userdata") then return "" end
+        if #s >= 2 and s:sub(1,1) == '"' and s:sub(-1) == '"' then
+            s = s:sub(2, -2)
+        end
+        return s
     end
 
-    -- Check if API key is not set.
-    if AI_NPC.Config.UseAPIKey and string.len(AI_NPC.Config.APIKey) == 0 then
-        print(AI_NPC.Utils.MakeErrorText("No API Key has been set, call to API will not be executed."))
-		print(AI_NPC.Utils.MakeErrorText("Use the \"" .. AI_NPC.CmdPrefix .. "setconfig APIKey [key]\" command to set it!"))
-        return false
+    if t == "userdata" then
+        -- Try .ToString()
+        local ok, s = pcall(function() return x:ToString() end)
+        if ok and s ~= nil then
+            s = scrub(s)
+            if s ~= "" then return s end
+        end
+
+        -- Try .Value (and recurse, because Value can also be userdata)
+        local ok2, v = pcall(function() return x.Value end)
+        if ok2 and v ~= nil then
+            local s2 = AI_NPC.Utils.JsonStr(v)
+            if s2 ~= "" then return s2 end
+        end
+
+        -- Some JSON libs expose .String or .Text (optional)
+        local ok3, v3 = pcall(function() return x.String end)
+        if ok3 and v3 ~= nil then
+            local s3 = scrub(v3)
+            if s3 ~= "" then return s3 end
+        end
+
+        return ""
     end
 
-    -- Check if model is not set.
-    if string.len(AI_NPC.Config.Model) == 0 then
-        print(AI_NPC.Utils.MakeErrorText("No Model has been set, call to API will not be executed."))
-		print(AI_NPC.Utils.MakeErrorText("Use the \"" .. AI_NPC.CmdPrefix .. "setconfig Model [name]\" command to set it!"))
-        return false
-    end
-
-    -- Check if API calls are disabled.
-    if not AI_NPC.Config.EnableAPI then
-        print(AI_NPC.Utils.MakeErrorText("API calls are currently disabled."))
-		print(AI_NPC.Utils.MakeErrorText("Use the \"" .. AI_NPC.CmdPrefix .. "setconfig EnableAPI true\" command to enable them!"))
-        return false
-    end
-
-    return true
-end
-
-function AI_NPC.Utils.GetAuthHeader()
-	if AI_NPC.Config.UseAPIKey then
-		return { ["Authorization"] = "Bearer " .. AI_NPC.Config.APIKey }
-	else
-		return nil
-	end
+    return tostring(x)
 end
