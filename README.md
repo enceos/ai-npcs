@@ -4,7 +4,7 @@ Source and release files for AI NPCs, a Barotrauma mod that connects human NPCs 
 
 ## Version 1.6.9
 
-This release includes the mod's Lua, C#, data, shared XML, bundled Whisper runtime, and third-party image-codec notices.
+This release includes the mod's Lua, C#, data, shared XML, lightweight Whisper runtime files, and third-party image-codec notices. FFmpeg and Whisper model files are not bundled.
 
 ## Installation
 
@@ -17,4 +17,4 @@ API keys are not included. Configure providers from the mod's options after inst
 - `Lua/` - mod logic and provider integrations
 - `CSharp/` - client, server, and shared extensions
 - `Data/` and `Shared/` - mod data, localization, and orders
-- `Whisper/` - bundled local speech-to-text runtime
+- `Whisper/` - local speech-to-text integration files (model files are supplied separately)
