@@ -25,6 +25,15 @@ local function CreateMultiLineTextBox(rectransform, text, size)
 
     local textBox = GUI.TextBox(GUI.RectTransform(Vector2(1, 1), multineListBox.Content.RectTransform), text, nil, nil, nil, true, "GUITextBoxNoBorder") 
 
+    local function RefreshLayout()
+        local textSize = textBox.Font.MeasureString(textBox.WrappedText)
+        textBox.RectTransform.NonScaledSize = Point(
+            textBox.RectTransform.NonScaledSize.X,
+            math.max(multineListBox.Content.Rect.Height, textSize.Y + 10)
+        )
+        multineListBox.UpdateScrollBarSize()
+    end
+
     -- Scroll to caret when selected.
     textBox.add_OnSelected(function ()
         updateServerMessageScrollBasedOnCaret(textBox, multineListBox)
@@ -32,11 +41,8 @@ local function CreateMultiLineTextBox(rectransform, text, size)
 
     -- Update size on text change.
     textBox.OnTextChangedDelegate = function ()
-        local textSize = textBox.Font.MeasureString(textBox.WrappedText);
-        textBox.RectTransform.NonScaledSize = Point(textBox.RectTransform.NonScaledSize.X, math.max(multineListBox.Content.Rect.Height, textSize.Y + 10))
-        multineListBox.UpdateScrollBarSize()
-
-        return true;
+        RefreshLayout()
+        return true
     end
 
     -- Insert newline when Enter is pressed.
@@ -50,16 +56,11 @@ local function CreateMultiLineTextBox(rectransform, text, size)
         return true
     end
 
-    do
-        local textSize = textBox.Font.MeasureString(textBox.WrappedText)
-        textBox.RectTransform.NonScaledSize = Point(
-            textBox.RectTransform.NonScaledSize.X,
-            math.max(multineListBox.Content.Rect.Height, textSize.Y + 10)
-        )
-        multineListBox.UpdateScrollBarSize()
-    end
+    RefreshLayout()
 
-    return textBox
+    -- The optional second return lets callers refresh scrolling after replacing
+    -- the complete text programmatically. Existing one-value callers are unchanged.
+    return textBox, RefreshLayout
 end
 
 return CreateMultiLineTextBox

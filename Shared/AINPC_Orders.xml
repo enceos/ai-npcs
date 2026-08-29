@@ -1,10 +1,18 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Orders>
-	<Order name="Chat Commands" identifier="chat_commands"
-		assignmentpriority="90"
-		category="maintenance"
-		mustmanuallyassign="false"
-		coloredwhencontrollinggiver="true">
-		<Sprite name="Command_Chat" texture="Content/UI/CommandUIBackground.png" sourcerect="128,896,128,128"/>
-	</Order>
+  <Order name="Chat Commands" identifier="chat_commands" assignmentpriority="90" mustmanuallyassign="false" color="227,154,23,255">
+    <Sprite name="Command_Chat" texture="Content/UI/CommandUIBackground.png" sourcerect="128,896,128,128" />
+  </Order>
+  <Order name="Mine Nearby Ore" identifier="mine_ore" assignmentpriority="120" category="maintenance" mustmanuallyassign="true" color="227,154,23,255">
+    <Sprite name="Mine_Ore" texture="Content/UI/CommandUIBackground.png" sourcerect="128,896,128,128" />
+  </Order>
+  <Order name="Gather Nearby Resources" identifier="gather" assignmentpriority="120" category="maintenance" mustmanuallyassign="true" color="227,154,23,255">
+    <Sprite name="Gather" texture="Content/UI/CommandUIBackground.png" sourcerect="512,896,128,128" />
+  </Order>
+  <Order name="Hunt" identifier="hunt" assignmentpriority="120" category="maintenance" mustmanuallyassign="true" color="227,154,23,255">
+    <Sprite name="Hunt" texture="Content/UI/TalentsIcons3.png" sourcerect="128,128,128,128" />
+  </Order>
+  <Order name="Hold Position" identifier="hold_position" assignmentpriority="120" category="maintenance" mustmanuallyassign="true" color="227,154,23,255">
+    <Sprite name="Hold_Position" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,128,128,128" />
+  </Order>
 </Orders>

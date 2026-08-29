@@ -35,6 +35,7 @@ class AIObjectiveChatCommands : AIObjective {
 	//private Submarine mySubmarine = null;
 
 	public bool Hurry = false;
+	public bool KeepActiveWithoutSubObjectives = false;
 
 	public AIObjectiveChatCommands(
 		Character character,
@@ -143,7 +144,12 @@ class AIObjectiveChatCommands : AIObjective {
 		}*/
 
 
-		bool WaitingForOtherOrder = false;
+		// A persistent order such as HUNT can remain installed while a newer chat
+		// task temporarily takes control. Only suppress this supervisor when it has
+		// no runnable work of its own; otherwise the child runs at the normal chat
+		// priority and the awaited order remains available to resume afterwards.
+		bool hasRunnableChatWork = SubObjectives.Any() || KeepActiveWithoutSubObjectives;
+		bool waitingForOtherOrder = false;
 		if(WaitForCompletion != "")
 		{
 			//LuaCsLogger.LogMessage("WaitForCompletion: " + WaitForCompletion);
@@ -153,8 +159,12 @@ class AIObjectiveChatCommands : AIObjective {
 				if(order.Identifier.ToString() == WaitForCompletion)
 				{
 					//LuaCsLogger.LogMessage($"Found other order we're waiting on.");
-					WaitingForOtherOrder = true;
-					return 0f;
+					waitingForOtherOrder = true;
+					if (!hasRunnableChatWork)
+					{
+						return 0f;
+					}
+					break;
 				}
 			}
 			/*if(character.GetCurrentOrderWithTopPriority()?.Identifier.Value == WaitForCompletion)
@@ -174,12 +184,16 @@ class AIObjectiveChatCommands : AIObjective {
 			}*/
 		}
 
-		if(!WaitingForOtherOrder)
+		// Do not release an awaited-order continuation in the middle of a temporary
+		// child. If the awaited order disappeared, finish the child first, then let
+		// the continuation run on the first idle supervisor tick.
+		if(!waitingForOtherOrder && !hasRunnableChatWork)
 		{
 			//PrioritizeIfSubObjectivesActive = true;
 			//WaitForCompletion = "";
 			WaitForCompletionAction?.Invoke();
 			//WaitForCompletionAction = null;
+			hasRunnableChatWork = SubObjectives.Any() || KeepActiveWithoutSubObjectives;
 		}
 
 		//LuaCsLogger.LogMessage("Not waiting for an order to complete.");
@@ -193,11 +207,11 @@ class AIObjectiveChatCommands : AIObjective {
 
 		
 
-		if(SubObjectives.Any())
+		if(hasRunnableChatWork)
 		{
 			if(Hurry)
 			{
-				Priority = 80f;
+				Priority = 120f;
 			}
 			else
 			{
@@ -221,7 +235,7 @@ class AIObjectiveChatCommands : AIObjective {
 	}
 
 	public override bool CheckObjectiveState() {
-		IsCompleted = false;
+		IsCompleted = !KeepActiveWithoutSubObjectives && !SubObjectives.Any() && string.IsNullOrEmpty(WaitForCompletion);
 		return IsCompleted;
 	}
 
@@ -249,6 +263,8 @@ class AIObjectiveChatCommands : AIObjective {
 
 	public void AddNewSubObjective(AIObjective objective, bool addFirst = false)
 	{
+		IsCompleted = false;
+		Abandon = false;
 		if (addFirst)
 		{
 			subObjectives.Insert(0, objective);
@@ -258,4 +274,14 @@ class AIObjectiveChatCommands : AIObjective {
 			subObjectives.Add(objective);
 		}
 	}
+
+	public void RemoveSubObjective(AIObjective objective)
+	{
+		if (objective == null) { return; }
+		objective.Abandon = true;
+		objective.IsCompleted = true;
+		subObjectives.Remove(objective);
+		SteeringManager?.Reset();
+	}
+
 }

@@ -1,0 +1,9 @@
+StbImageSharp 2.30.15
+https://github.com/StbSharp/StbImageSharp
+
+StbImageWriteSharp 1.16.7
+https://github.com/StbSharp/StbImageWriteSharp
+
+Both projects declare their generated C# image codec implementations to be in the public domain.
+They are used by AI NPCs to decode creature sprite textures and encode generated bestiary portraits.
+

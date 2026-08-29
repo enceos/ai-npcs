@@ -6,6 +6,7 @@
 if CLIENT and Game.IsMultiplayer then return end
 
 local Globals = AI_NPC.Globals
+local Reactions = AI_NPC.Reactions
 
 local function getAimAngle(pos, entity)
     local direction = Vector2.Normalize(pos - entity.WorldPosition)
@@ -19,7 +20,7 @@ local checkAimTimer = 0
 
 Hook.Add("think", "CheckAimedCharacters", function()
     -- TODO: Remove or add hook whenever setting is toggled?
-    if not AI_NPC.Config.EnableChat or not AI_NPC.Config.EnableUnpromptedChat then return end
+    if not AI_NPC.Config.EnableChat or not AI_NPC.Config.EnableReactions then return end
 
     if checkAimTimer > Timer.GetTime() then return end
 
@@ -85,8 +86,9 @@ Hook.Add("think", "CheckAimedCharacters", function()
 
                     -- Make the closest living friendly bot that is facing the player and within their weapon's aiming cone say something about it.
                     if closestTarget then
+                        Reactions.DetermineEventReaction(character, closestTarget, character.Name .. " is aiming a " .. string.lower(item.Prefab.Name.Value) .. " at you.", Identifier("aimingat_" .. tostring(closestTarget.ID)), 45.0)
                         --print(string.format("%s is aiming at %s (not blocked)", character.Name, closestTarget.Name))
-                        Globals.NPCSpeak(closestTarget, ChatMessageType.Default, "Stop threatening me!", Identifier("aimingat_" .. tostring(character.ID)), 45.0, character.Name .. " is aiming a " .. string.lower(item.Prefab.Name.Value) .. " at you.", true)
+                        --Globals.NPCSpeak(closestTarget, ChatMessageType.Default, "Stop threatening me!", Identifier("aimingat_" .. tostring(character.ID)), 45.0, character.Name .. " is aiming a " .. string.lower(item.Prefab.Name.Value) .. " at you.", true)
                         break
                     end
                 end

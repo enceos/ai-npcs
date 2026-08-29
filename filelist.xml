@@ -1,5 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="AI NPCs" modversion="1.00" corepackage="False" steamworkshopid="3074046183" gameversion="1.9.8.0">
+<contentpackage name="AI NPCs" steamworkshopid="3074046183" corepackage="false" modversion="1.6.9" gameversion="1.11.5.0" installtime="1772651825">
   <Text file="%ModDir%/Shared/AINPC_EnglishVanilla.xml" />
   <Orders file="%ModDir%/Shared/AINPC_Orders.xml" />
+  <Other file="%ModDir%/CSharp/RunConfig.xml" />
+  <Other file="%ModDir%/CSharp/Shared/VanillaPathfinderPositionPatches.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveFindSafety_DoorAssist.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveDive.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveHelm.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveHelm.Undock.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveHelm.Navigate.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveHelm.Evasive.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/HelmRoutePlanner.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/HelmWaypointMPC.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveSwimToWorldPosition.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveHunt.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveFixCurrentInteriorLeaks.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveFixCurrentInteriorLeak.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/ExteriorHullRepairScanner.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectivePrepareFixHullEquipment.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/AIObjectiveFixExteriorHull.cs" />
+  <Other file="%ModDir%/CSharp/Shared/Objectives/StoreLootCompatibilityScan.cs" />
+  <Other file="%ModDir%/CSharp/Libraries/StbImageSharp.dll" />
+  <Other file="%ModDir%/CSharp/Libraries/StbImageWriteSharp.dll" />
+  <Other file="%ModDir%/Licenses/StbSharp-image-codecs.txt" />
 </contentpackage>

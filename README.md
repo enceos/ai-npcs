@@ -1,3 +1,20 @@
 # Barotrauma AI NPCs
 
-A Barotrauma mod that connects all of the human NPCs to an AI chat API.
+Source and release files for AI NPCs, a Barotrauma mod that connects human NPCs to AI chat providers.
+
+## Version 1.6.9
+
+This release includes the mod's Lua, C#, data, shared XML, bundled Whisper runtime, and third-party image-codec notices.
+
+## Installation
+
+Use the release ZIP as the mod package. Extract it into the AI NPCs mod directory used by Barotrauma, then enable the mod from the game's mod list.
+
+API keys are not included. Configure providers from the mod's options after installation.
+
+## Repository layout
+
+- `Lua/` - mod logic and provider integrations
+- `CSharp/` - client, server, and shared extensions
+- `Data/` and `Shared/` - mod data, localization, and orders
+- `Whisper/` - bundled local speech-to-text runtime

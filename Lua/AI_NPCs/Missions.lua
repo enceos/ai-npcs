@@ -2,12 +2,13 @@
 	Missions
 --]]
 
+AI_NPC.Missions = AI_NPC.Missions or {}
+
 -- Lets this run if on the server-side, if it's multiplayer, doesn't let it run on the client, and if it's singleplayer, lets it run on the client.
 if CLIENT and Game.IsMultiplayer then return end
 
 local Utils = AI_NPC.Utils
 local Missions = AI_NPC.Missions
-local SaveData = AI_NPC.SaveData
 
 Missions.MissionsFile = ""
 Missions.CurrentMissions = ""
@@ -29,76 +30,52 @@ local function FixMissionText(input)
 	return result
 end
 
--- Returns a list of mission descriptions.
-local function GetMissionsList()
+-- Reads a localized mission name or description and sanitizes it for prompt use.
+local function ReadMissionText(localizedText)
+	if localizedText == nil then return "" end
+	local text = ""
+	local ok = pcall(function() text = tostring(localizedText.Value or "") end)
+	if not ok or text == "" then text = tostring(localizedText) end
+	return FixMissionText(text)
+end
 
-	local unfinished_missions = {}
+-- Returns every mission in the current round with its live status.
+-- Ongoing missions keep their objective text; completed and failed missions use concise names as past context.
+local function BuildMissionEntries()
+	local entries = {}
+	if not (Game.GameSession and Game.GameSession.Missions) then return entries end
 
 	for mission in Game.GameSession.Missions do
-		if not mission.Completed and not mission.Failed then
-			local mission_description = FixMissionText(mission.Description.Value)
-			table.insert(unfinished_missions, "'" .. mission_description .. "'")
+		local status = mission.Completed and "COMPLETED" or mission.Failed and "FAILED" or "ONGOING"
+		local name = ReadMissionText(mission.Name)
+		local description = ReadMissionText(mission.Description)
+		local text = status == "ONGOING" and description or name
+		if text == "" then text = status == "ONGOING" and name or description end
+		if text ~= "" then
+			table.insert(entries, string.format("- [%s] '%s'", status, text))
 		end
 	end
-	
-	return unfinished_missions
+
+	return entries
 end
 
--- Writes the mission summaries from the AI endpoint to the MissionsFile.
-local function GetMissionSummaries(res)
+-- Rebuilds the mission block for each prompt so status changes are visible without a round or Lua reload.
+function Missions.BuildPromptText()
+	local entries = BuildMissionEntries()
+	Missions.CurrentMissions = table.concat(entries, "\n")
+	if #entries == 0 then return "Your crew is just passing through." end
 
-	local missions = Utils.GetAPIResponse(AI_NPC.Config.APIEndpoint, res)
-	
-	if string.len(missions) > 0 then
-		Missions.CurrentMissions = FixMissionText(missions)
-		
-		-- Write to file.
-		if File.DirectoryExists(SaveData.CurrentSaveDirectory) then
-			File.Write(Missions.MissionsFile, Missions.CurrentMissions)
-		end
-	end
-		
+	return "Your crew's missions are:\n" .. Missions.CurrentMissions ..
+		"\nMission statuses are authoritative. Ongoing missions are current work. " ..
+		"Completed and failed missions are past outcomes; do not plan, suggest, or speak as though they still need action. " ..
+		"Mention past missions only when the conversation concerns past missions or accomplishments."
 end
 
--- Sends the current missions to the AI endpoint and requests a brief summary of them.
--- If fromFile is true, attempts to load from MissionsFile if it exists.
-function Missions.LoadMissions(filename, fromFile)
+-- Retains the existing lifecycle entry point while replacing the obsolete cached LLM summary.
+function Missions.LoadMissions(filename, _)
 	Missions.MissionsFile = filename
+	Missions.BuildPromptText()
 
-	local UnfinishedMissions = GetMissionsList()
-
-	-- Default to the full mission text, incase there is a problem getting the summary.
-	Missions.CurrentMissions = table.concat(UnfinishedMissions, ", ")
-
-	-- If there's only one mission, don't bother trying to get a summary or writing the file.
-	if #UnfinishedMissions > 1 then
-		
-		-- If file exists, load from file.
-		if fromFile and File.DirectoryExists(SaveData.CurrentSaveDirectory) and File.Exists(Missions.MissionsFile) then
-			print("Reading missions from file.")
-			Missions.CurrentMissions = FixMissionText(File.Read(Missions.MissionsFile))
-		elseif Utils.ValidateAPISettings() then
-			local prompt_header = "Summarize these barotrauma missions, remove location names. One taciturn sentence each, avoid list structures: "
-				
-			local data = {
-				model = AI_NPC.Config.Model,
-				messages = {{
-					role = "user",
-					content = prompt_header .. Missions.CurrentMissions
-				}},
-				temperature = 0.5,
-				frequency_penalty = 0.4
-			}
-			
-			JSONData = json.serialize(data)
-			
-			local savePath = AI_NPC.Path .. "/HTTP_Response_Missions.txt" -- Save HTTP response to a file for debugging purposes.
-			Networking.HttpPost(AI_NPC.Config.APIEndpoint, function(res) GetMissionSummaries(res) end, JSONData, "application/json", AI_NPC.Utils.GetAuthHeader(), savePath)
-		end
-	else
-		-- Delete missions file.
-		if File.DirectoryExists(SaveData.CurrentSaveDirectory) and File.Exists(Missions.MissionsFile) then
-			File.Delete(Missions.MissionsFile)
-		end
-	end
+	-- Remove summaries written by older versions; prompt text now comes from live mission state.
+	if filename ~= "" and File.Exists(filename) then File.Delete(filename) end
 end

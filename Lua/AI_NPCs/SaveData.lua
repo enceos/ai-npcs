@@ -1,6 +1,8 @@
 --[[
-	SaveData - Sets up save directories and handles loading data.
+    SaveData - Sets up save directories and handles loading data.
 --]]
+
+AI_NPC.SaveData = AI_NPC.SaveData or {}
 
 -- Lets this run if on the server-side, if it's multiplayer, doesn't let it run on the client, and if it's singleplayer, lets it run on the client.
 if CLIENT and Game.IsMultiplayer then return end
@@ -8,28 +10,11 @@ if CLIENT and Game.IsMultiplayer then return end
 local Utils = AI_NPC.Utils
 local Missions = AI_NPC.Missions
 local Memories = AI_NPC.Memories
+local Profiles = AI_NPC.Profiles
+local Conversations = AI_NPC.Conversations
 
 AI_NPC.SaveData.CurrentSaveDirectory = ""
 AI_NPC.SaveData.SavedCharactersFile = ""
-
-local function RemoveConversationLinesForLevel(character, level)
-	local filename = string.format("%s/%s - %s/conversations.txt", AI_NPC.SaveData.CurrentSaveDirectory, tostring(character.Info.GetIdentifierUsingOriginalName()), character.Info.OriginalName)
-
-	if not File.Exists(filename) then return end
-
-	local linesToKeep = {}
-	local fileContent = File.Read(filename)
-
-	for line in fileContent:gmatch("[^\r\n]+") do
-		local levelData = line:match("^(%d+)|")
-		if tonumber(levelData) ~= level then
-			table.insert(linesToKeep, line)
-		end
-	end
-	
-	-- Overwrite the file with only the kept lines.
-	File.Write(filename, table.concat(linesToKeep, "\r\n"))
-end
 
 -- Load data and create folders in case Lua was reloaded mid-session.
 if Game.GameSession then
@@ -53,7 +38,7 @@ if Game.GameSession then
 
 	-- Ensure AI controllers are re-enabled incase an NPC was doing something before Lua was reloaded.
 	for _, character in pairs(Character.CharacterList) do
-		if character.IsHuman and character.IsBot and AI_NPC.CharacterProfiles[tostring(character.Info.GetIdentifierUsingOriginalName())] then
+		if character.IsHuman and character.IsBot and Profiles.GetCharacterProfile(character) then
 			local aicontroller = character.AIController
 			aicontroller.Enabled = true
 		end
@@ -92,7 +77,7 @@ Hook.Add("roundStart", "AI_NPC.LoadNPCData", function()
 		for _, entity in pairs(Character.CharacterList) do
 			if entity.IsHuman and entity.IsBot then
 				-- Purge conversation lines for this level from all characters.
-				RemoveConversationLinesForLevel(entity, current_level)
+				Conversations.RemoveConversationLinesForLevel(entity, current_level)
 			end
 
 			if AI_NPC.Config.EnableNPCMemories and entity.IsHuman and entity.IsBot and entity.IsOnPlayerTeam  then
@@ -118,8 +103,18 @@ Hook.Add("roundEnd", "AI_NPC.DeleteNPCData", function()
 	else
 		-- If was a temporary game mode, delete entire directory.
 		Utils.PrintDebugInfo("Ended other multiplayer match: " .. Game.GameSession.GameMode.ToString() .. ", " .. Game.GameSession.Level.Seed)
-		if File.DirectoryExists(AI_NPC.SaveData.CurrentSaveDirectory) then
+		local memoryCleanupOwnsDirectory = Memories and Memories.ScheduleTemporarySessionCleanup and
+			Memories.ScheduleTemporarySessionCleanup(AI_NPC.SaveData.CurrentSaveDirectory) == true
+		if not memoryCleanupOwnsDirectory and File.DirectoryExists(AI_NPC.SaveData.CurrentSaveDirectory) then
 			File.DeleteDirectory(AI_NPC.SaveData.CurrentSaveDirectory)
 		end
 	end
 end)
+
+function AI_NPC.SaveData.GetCharacterSaveDirectory(character)
+	if character.Info then
+		return string.format("%s/%s - %s", AI_NPC.SaveData.CurrentSaveDirectory, tostring(character.Info.GetIdentifierUsingOriginalName()), character.Info.OriginalName)
+	else
+		return nil
+	end
+end

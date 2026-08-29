@@ -1,4 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <infotexts language="English" nowhitespace="false" translatedname="English">
-	<ordername.chat_commands>Chat Order</ordername.chat_commands>
+  <ordername.chat_commands>Chat Order</ordername.chat_commands>
+  <ordername.mine_ore>Mine Nearby Ore</ordername.mine_ore>
+  <ordername.gather>Gather Nearby Resources</ordername.gather>
+  <ordername.hunt>Hunt</ordername.hunt>
+  <ordername.hold_position>Hold Position</ordername.hold_position>
 </infotexts>

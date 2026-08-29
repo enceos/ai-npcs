@@ -1,194 +1,1211 @@
 {
-	"swarmfeeder": {
-		"Name": "swarm feeder",
-		"Description": "red, tick-like, and attacks in swarms",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"hammerheadspawn": {
-		"Name": "hammerhead spawn",
-		"Description": "red, shark-like, with big eyes and attacks in swarms",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"tigerthresher_hatchling": {
-		"Name": "tiger thresher hatchling",
-		"Description": "eel-like, covered in the red gooey insides of its egg, and lacking visible eyes",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"crawler_hatchling": {
-		"Name": "crawler hatchling",
-		"Description": "agile and covered in the red gooey insides of its egg with multiple hand-like appendages, allowing them to latch on surfaces, swim and crawl",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"mudraptor_hatchling": {
-		"Name": "mudraptor hatchling",
-		"Description": "agile, bipedal, covered in the red gooey insides of its egg",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"leucocyte": {
-		"Name": "leucocyte",
-		"Description": "agile, green algae-like creature that attacks in swarms",
-		"Size": "tiny",
-		"Loot": "paralyxis"
-	},
-	"terminalcell": {
-		"Name": "terminal cell",
-		"Description": "agile, algae-like creature that attack in swarms and eat a submarine's hull",
-		"Size": "tiny",
-		"Loot": ""
-	},
-	"molochbaby": {
-		"Name": "moloch baby",
-		"Description": "pink jellyfish-like creature that slowly floats around and screeches if threatened",
-		"Size": "small",
-		"Loot": "swim bladder, alien blood"
-	},
-	"crawler": {
-		"Name": "crawler",
-		"Description": "agile with four pairs of red eyes, green skin, segmented spines on its back and two hand-like appendages that allow them to latch onto surfaces, swim and crawl",
-		"Size": "small",
-		"Loot": "alien blood"
-	},
-	"crawler_large": {
-		"Name": "crawler",
-		"Description": "agile with four pairs of red eyes, green skin, segmented spines on its back and two hand-like appendages that allow them to latch onto surfaces, swim and crawl",
-		"Size": "small",
-		"Loot": "alien blood"
-	},
-	"crawlerhusk": {
-		"Name": "husked crawler",
-		"Description": "agile with grey eyes, rotten grey-green skin, segmented spines on its back, infectious husk stinger protruding from its mouth, and two hand-like appendages that allow them to latch onto surfaces, swim and crawl",
-		"Size": "small",
-		"Loot": "alien blood, velonaceps calyx eggs"
-	},
-	"spineling": {
-		"Name": "spineling",
-		"Description": "agile, spindly, with twelve metallic-white spines and scales on its rear, capable of twisting on the spot to get the best shot with its plethora of natural harpoons",
-		"Size": "small",
-		"Loot": "alien blood"
-	},
-	"spineling_morbusine": {
-		"Name": "viperling",
-		"Description": "agile, spindly, with twelve metallic-white spines and scales on its rear, capable of twisting on the spot to get the best shot with its plethora of natural harpoons which inflict morbusine poisoning",
-		"Size": "small",
-		"Loot": "alien blood"
-	},
-	"tigerthresher": {
-		"Name": "tiger thresher",
-		"Description": "eel-like, with splotches and stripes along the body, a bioluminescent head with an infectious bite, a dimly glowing tail, a spine adorned with spiny protrusions, and lacking visible eyes",
-		"Size": "small",
-		"Loot": "alien blood"
-	},
-	"husk": {
-		"Name": "husk",
-		"Description": "human wearing a rusted diving suit with infectious stingers protruding from its broken helmet",
-		"Size": "small",
-		"Loot": "velonaceps calyx eggs"
-	},
-	"mudraptor_unarmored": {
-		"Name": "mudraptor",
-		"Description": "agile, bipedal, with an extremely sharp beak capable of breaching a submarine's hull, teal skin covered by many grey shells and tiny, almost vestigial hand-like appendages",
-		"Size": "small",
-		"Loot": "hydroxyapatite"
-	},
-	"mudraptor_veteran": {
-		"Name": "mudraptor",
-		"Description": "agile, bipedal, with an extremely sharp beak capable of breaching a submarine's hull, teal skin covered by many rust colored shells and tiny, almost vestigial hand-like appendages",
-		"Size": "small",
-		"Loot": "hydroxyapatite"
-	},
-	"mantis": {
-		"Name": "mantis",
-		"Description": "a brown crustacean with a segmented shell and a pair of powerful claws",
-		"Size": "small",
-		"Loot": "alien blood, paralyxis"
-	},
-	"hammerhead": {
-		"Name": "hammerhead",
-		"Description": "shark-like with two pairs of eyes, four claws, four fins, long tail, and a flat head that it uses to punch holes into submarines with hit-and-run style attacks",
-		"Size": "large",
-		"Loot": "swim bladder, alien blood"
-	},
-	"hammerheadgold": {
-		"Name": "golden hammerheard",
-		"Description": "gold color and shark-like with two pairs of eyes, four claws, four fins, long tail, and a flat head that it uses to punch holes into submarines with hit-and-run style attacks",
-		"Size": "large",
-		"Loot": "swim bladder, alien blood"
-	},
-	"bonethresher": {
-		"Name": "bone thresher",
-		"Description": "moray-like, featuring a rough, heavily armored body with a gaping maw, small lateral fins, large bone-like armor plates, no visible eyes, and a jaw brimming with razor-sharp teeth",
-		"Size": "large",
-		"Loot": "alien blood"
-	},
-	"fractalguardian": {
-		"Name": "fractal guardian",
-		"Description": "agile, alien-constructed mechanical eel with a glass-dome head and two weaponized arms",
-		"Size": "large",
-		"Loot": "alien circuitry"
-	},
-	"moloch": {
-		"Name": "moloch",
-		"Description": "slow with dark blue shell enveloping its core, which is a pulsating ballast sac for movement, complemented by three elongated tentacles above and a protective skirt of thin tendrils below",
-		"Size": "large",
-		"Loot": "hydroxyapatite, brockite"
-	},
-	"molochblack": {
-		"Name": "black moloch",
-		"Description": "slow with black shell enveloping its core, which is a pulsating ballast sac for movement, complemented by three elongated tentacles above and a protective skirt of thin tendrils below",
-		"Size": "large",
-		"Loot": "hydroxyapatite, brockite"
-	},
-	"crawlerbroodmother": {
-		"Name": "crawler broodmother",
-		"Description": "several red eyes, crown-like protrusions on its head, and a large stomach",
-		"Size": "large",
-		"Loot": "alien blood"
-	},
-	"spineling_giant": {
-		"Name": "spineling",
-		"Description": "agile, spindly, covered in a green moss-like substance with spines, capable of twisting on the spot to get the best shot with its plethora of natural harpoons",
-		"Size": "large",
-		"Loot": "alien blood, swim bladder"
-	},
-	"watcher": {
-		"Name": "watcher",
-		"Description": "turtle-like creature with a jet-black spherical body surrounded by thick armor and protective spikes, with a large vulnerable red eye",
-		"Size": "large",
-		"Loot": "sulphuric acid"
-	},
-	"hammerheadmatriarch": {
-		"Name": "hammerhead matriarch",
-		"Description": "dark red squid-like creature with four arms and a large, fragile sac of eggs on its head",
-		"Size": "giant",
-		"Loot": "alien blood, swim bladder"
-	},
-	"cyborgworm": {
-		"Name": "cyborgworm",
-		"Description": "fast serpent-like leviathan covered in a durable, stone-like armor shell augmented with metal plates and a mouth full of alien weapon turrets",
-		"Size": "large",
-		"Loot": "endworm shell fragment"
-	},
-	"latcher": {
-		"Name": "latcher",
-		"Description": "four-legged creature with many glowing eyes, maw full of teeth, and a tongue that can attach to and drag submarines",
-		"Size": "giant",
-		"Loot": "ballistic fiber"
-	},
-	"charybdis": {
-		"Name": "charybdis",
-		"Description": "fast moving large mass of dark tentacles with a head full of crimson red teeth and massive tongue",
-		"Size": "giant",
-		"Loot": ""
-	},
-	"endworm": {
-		"Name": "endworm",
-		"Description": "fast serpent-like leviathan covered in a durable, stone-like armor shell",
-		"Size": "colossal",
-		"Loot": "endworm shell fragment, alien power cell, physicorium bar, fulgurium chunk "
-	}
+  "swarmfeeder": {
+    "Name": "swarm feeder",
+    "Aliases": [
+      "swarm feeders",
+      "Schwarmfütterer",
+      "Hémophage en nuée",
+      "Кормилец роя",
+      "Karmnik roju",
+      "Enxame de Sugadores",
+      "Alimentador de horda",
+      "猎食兽群",
+      "獵食獸群",
+      "スワームフィーダー",
+      "Sürü Besleyici",
+      "스웜 피더"
+    ],
+    "SpeciesIdentifier": "Swarmfeeder",
+    "Description": "A swarm feeder is a blood-red tick of the ruins, sluggish alone but unnerving in a cloud. It clings to living prey with tenacious force, hiding from sonar while the mass worries flesh and drains blood like a school of hungry needles.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "fragile, with very little endurance; unusually frail for its size; highly vulnerable to poison; can enter submarines",
+      "Movement": "sluggish swimmer; sluggish runner",
+      "Behavior": "avoids the abyss; can latch onto characters for up to 10 seconds, damaging its attachment when torn free; idles near husk; uses swarm behavior",
+      "Threats": "minimal combat strength; hidden from active sonar; inflicts Bleeding, Blood loss",
+      "Habitat": "appears in Ruin in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "",
+      "Targeting": "Aim through the center of its small red body; it has no armored section."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "hammerheadspawn": {
+    "Name": "hammerhead spawn",
+    "Aliases": [
+      "hammerhead spawns",
+      "Hammerkopf-Brut",
+      "Apparition de squale-marteau",
+      "Малек молотоглава",
+      "Ikra ryby młota",
+      "Cria de Predador-Martelo",
+      "Aparición de pez ariete",
+      "锤头煞幼体",
+      "錘頭煞卵",
+      "ハンマーヘッドの卵",
+      "ÇekiçKafa Doğumu",
+      "해머헤드 유생"
+    ],
+    "SpeciesIdentifier": "Hammerheadspawn",
+    "Description": "This blood-red sharklet is all staring eyes and restless appetite. A lone hammerhead spawn is frail and slow, but a school becomes a shoal of living razors, slipping through openings to worry intruders and exposed machinery.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "fragile, with very little endurance; unusually frail for its size; highly vulnerable to poison; can enter submarines",
+      "Movement": "slow swimmer",
+      "Behavior": "boards submarines aggressively; attacks terminalcell, crawler, room, sonar; avoids leucocyte, stronger; uses swarm behavior",
+      "Threats": "minimal combat strength; can damage structures or equipment; inflicts Bite wounds, Stun",
+      "Habitat": "appears in Main Path, Side Path in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "",
+      "Targeting": "Aim at the center of the small body; it has no armored section."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "tigerthresher_hatchling": {
+    "Name": "tiger thresher hatchling",
+    "Aliases": [
+      "tiger thresher hatchlings",
+      "Tiger Thresher",
+      "Tigerflosser",
+      "Squale-tigre",
+      "Акулий тигр",
+      "Młocarz tygrysi",
+      "Debulhador-Tigre",
+      "Azotador tigre",
+      "虎尾煞",
+      "タイガースレッシャー",
+      "Kaplan Harmancı",
+      "타이거 쓰레셔"
+    ],
+    "SpeciesIdentifier": "Tigerthresher_hatchling",
+    "Description": "A tiger thresher hatchling resembles a blind eel dragged wet from a nightmare, still slick with the crimson remains of its egg. It moves with startling speed, and its small mouth already carries the infection and feeding instinct of the adult predator.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "modest endurance; unusually hardy for its size; vulnerable to poison; regenerates health extremely rapidly while feeding; can enter submarines",
+      "Movement": "fast swimmer",
+      "Behavior": "attacks when provoked; boards submarines aggressively; avoids gunfire; can seize and consume characters after a successful attack; attacks door, room, wall, sonar, turret; avoids leucocyte, engine; feeds on dead, monsterfood; protects bonethresher, watcher; idles near terminalcell; uses swarm behavior",
+      "Threats": "low combat strength; reduced submarine impact; can damage structures or equipment; inflicts Bite wounds, Bleeding, Infected wound, Stun",
+      "Habitat": "appears in Cave, Main Path, Side Path.",
+      "Loot": "Alien Blood, Carbon, Diver's Remains",
+      "Targeting": "Aim for the head and upper body; the hatchling has no protective shell."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "crawler_hatchling": {
+    "Name": "crawler hatchling",
+    "Aliases": [
+      "crawler hatchlings",
+      "Crawler",
+      "Kriecher",
+      "Rampeur",
+      "Ползун",
+      "Pełzacz",
+      "Reptante",
+      "Reptador",
+      "藻鬃爬行者",
+      "クローラー",
+      "Böcek",
+      "크롤러"
+    ],
+    "SpeciesIdentifier": "Crawler_hatchling",
+    "Description": "Fresh from the egg, a crawler hatchling is a slick knot of grasping, hand-like limbs, still smeared with the crimson, gooey remains of its egg. It swims, crawls, and clings with the same frantic ease, turning walls and hull plates into footholds as readily as open water.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "fragile, with very little endurance; unusually hardy for its size; vulnerable to poison; regenerates health extremely rapidly while feeding; can enter submarines",
+      "Movement": "slow swimmer; moderate runner",
+      "Behavior": "boards submarines aggressively; avoids gunfire; can latch onto submarines and walls, damaging its attachment when torn free; protects crawlerbroodmother, crawler large, crawler, watcher; feeds on dead, monsterfood; avoids stronger, leucocyte, engine; may attack husk; attacks room, wall, door, sonar, turret; uses swarm behavior",
+      "Threats": "low combat strength; reduced submarine impact; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Outpost, Cave, Main Path, Side Path.",
+      "Loot": "Alien Blood, Carbon, Crawler Mask",
+      "Targeting": "Aim for the head or torso; the hatchling has no armored section."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "mudraptor_hatchling": {
+    "Name": "mudraptor hatchling",
+    "Aliases": [
+      "mudraptor hatchlings",
+      "Mudraptor",
+      "Schlammechse",
+      "Raptor de boue",
+      "Грязевой раптор",
+      "Błotozaur",
+      "Raptor de Terra",
+      "Fangorraptor",
+      "泥偶迅猛龙",
+      "泥偶迅猛龍",
+      "マッドラプター",
+      "Çamur Raptörü",
+      "머드랩터"
+    ],
+    "SpeciesIdentifier": "Mudraptor_hatchling",
+    "Description": "A mudraptor hatchling is a small bipedal raider still lacquered in the red residue of its egg. Its young shell offers uneven protection, but it already moves with purpose, latching to walls and following the pack toward doors, machinery, and exposed prey.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "modest endurance; unusually hardy for its size; localized armor protects limited regions; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; vulnerable to poison; regenerates health rapidly while feeding; can enter submarines",
+      "Movement": "moderate swimmer; moderate runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can latch onto walls; attacks door, wall, room, sonar, turret; avoids stronger, tigerthresher; feeds on dead, monsterfood; protects watcher; follows mudraptor veteran; uses swarm behavior",
+      "Threats": "low combat strength; reduced submarine impact; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Outpost, Cave, Main Path, Side Path.",
+      "Loot": "Alien Blood, Carbon, Hydroxyapatite, Mudraptor Egg, Mudraptor Shell",
+      "Targeting": "Aim for the exposed head; avoid the shell and armored tail."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "leucocyte": {
+    "Name": "leucocyte",
+    "Aliases": [
+      "leucocytes",
+      "Leukozyt",
+      "Лейкоцит",
+      "Leukocyt",
+      "Leucócito",
+      "Leucocito",
+      "白细胞",
+      "白細胞",
+      "白血球",
+      "Lökosit",
+      "백혈구"
+    ],
+    "SpeciesIdentifier": "Leucocyte",
+    "Description": "The leucocyte looks less like an animal than a scrap of green algae taught to hunt. It undulates through wrecks in silent swarms, invisible to sonar and thermal sight, carrying acid and creeping paralysis beneath its harmless-looking fronds.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "fragile, with very little endurance; proportionate to its size; does not bleed; highly vulnerable to poison; can enter submarines",
+      "Movement": "slow swimmer; undulating swimming pattern",
+      "Behavior": "attacks when provoked",
+      "Threats": "minimal combat strength; hidden from active sonar; hidden from thermal goggles; inflicts Internal damage, Acid Burn, slowparalysis, Stun",
+      "Habitat": "appears in Wreck.",
+      "Loot": "Paralyxis",
+      "Targeting": "Aim at the soft central body rather than the drifting fronds."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "terminalcell": {
+    "Name": "terminal cell",
+    "Aliases": [
+      "terminal cells",
+      "Terminalzelle",
+      "Cellule terminale",
+      "Терминальная клетка",
+      "Limfocyt Z",
+      "Célula Terminal",
+      "杀手细胞",
+      "殺手細胞",
+      "末端細胞",
+      "Terminal Hücresi",
+      "단말 세포"
+    ],
+    "SpeciesIdentifier": "Terminalcell",
+    "Description": "A terminal cell is a drifting shred of hostile algae with an appetite for steel. It gathers unseen around wrecks, gnawing at walls and doors; even death is dangerous, as the tiny hull-eater answers destruction with a stunning burst.",
+    "Size": "tiny",
+    "Summary": {
+      "Biology": "fragile, with very little endurance; unusually frail for its size; does not bleed; extremely vulnerable to poison; regenerates health extremely rapidly; can enter submarines",
+      "Movement": "slow swimmer; undulating swimming pattern",
+      "Behavior": "attacks when provoked; attacks wall, door",
+      "Threats": "minimal combat strength; releases Stun and an explosive blast on death; hidden from active sonar; hidden from thermal goggles; can damage structures or equipment; inflicts Internal damage, Acid Burn, Stun",
+      "Habitat": "appears in Wreck.",
+      "Loot": "",
+      "Targeting": "Aim at the central body; the surrounding fronds are poor targets."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "molochbaby": {
+    "Name": "moloch baby",
+    "Aliases": [
+      "moloch babies",
+      "Moloch Pupa",
+      "Moloch-Junges",
+      "Bébé moloch",
+      "Детеныш молоха",
+      "Młody moloch",
+      "Moloque Filhote",
+      "Moloch bebé",
+      "幼生摩螺克",
+      "モロクの幼体",
+      "Bebek Molek",
+      "몰로크 유체"
+    ],
+    "SpeciesIdentifier": "Molochbaby",
+    "Description": "The moloch baby is a pale pink lantern adrift in black water, trailing its jellyfish-like body at an almost dreamlike pace. It is scarcely a fighter, yet its threatened screech and instinct to cling to nearby hulls make the quiet creature difficult to ignore.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "modest endurance; proportionate to its size",
+      "Movement": "sluggish swimmer",
+      "Behavior": "avoids gunfire; can latch onto submarines; attacks sonar; attacks wall",
+      "Threats": "minimal combat strength",
+      "Habitat": "appears in Main Path, Side Path in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Swim Bladder",
+      "Targeting": "Aim at the pale central body; it has no armored shell."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "crawler": {
+    "Name": "crawler",
+    "Aliases": [
+      "crawlers",
+      "Kriecher",
+      "Rampeur",
+      "Ползун",
+      "Pełzacz",
+      "Reptante",
+      "Reptador",
+      "藻鬃爬行者",
+      "クローラー",
+      "Böcek",
+      "크롤러"
+    ],
+    "SpeciesIdentifier": "Crawler",
+    "Description": "The crawler is Europa's green, many-eyed boarding pest: four pairs of red eyes, a ridge of segmented spines, and two hand-like limbs built for purchase. It crosses water and walls with equal speed, fastening itself to hulls before tearing at whatever lies beyond.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "modest endurance; proportionate to its size; vulnerable to poison; regenerates health extremely rapidly while feeding; can enter submarines",
+      "Movement": "fast swimmer; moderate runner",
+      "Behavior": "boards submarines aggressively; avoids gunfire; can latch onto submarines and walls, damaging its attachment when torn free; avoids stronger, leucocyte, engine; may attack husk; attacks room, wall, door, sonar, turret; feeds on dead, monsterfood; protects crawlerbroodmother, crawler large, watcher; uses swarm behavior",
+      "Threats": "low combat strength; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Cave, Ruin, Wreck, Main Path, Side Path, Beacon Station, Outpost, the area near the Main Submarine in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Crawler Mask",
+      "Targeting": "Aim for the head or torso; its limbs are smaller targets without any advantage."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "crawler_large": {
+    "Name": "crawler",
+    "Aliases": [
+      "crawlers",
+      "large crawler",
+      "large crawlers",
+      "Kriecher",
+      "Rampeur",
+      "Ползун",
+      "Pełzacz",
+      "Reptante",
+      "Reptador",
+      "藻鬃爬行者",
+      "クローラー",
+      "Böcek",
+      "크롤러"
+    ],
+    "SpeciesIdentifier": "Crawler_large",
+    "Description": "This larger crawler carries the same four pairs of red eyes, green hide, dorsal spines, and grasping forelimbs as its common kin, but with a heavier, more durable frame. It moves like a boarding hook given hunger, clinging fast while it worries through terrain and hull.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; regenerates health extremely rapidly while feeding; can enter submarines",
+      "Movement": "fast swimmer; moderate runner",
+      "Behavior": "boards submarines aggressively; can latch onto submarines and walls, damaging its attachment when torn free; avoids stronger, leucocyte, engine; may attack husk; attacks room, wall, door, sonar, turret; feeds on dead, monsterfood; protects crawlerbroodmother, crawler large, watcher; uses swarm behavior",
+      "Threats": "moderate combat strength; standard submarine impact; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Cave, Ruin, Wreck, Main Path, Side Path, Beacon Station, Outpost, the area near the Main Submarine in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Crawler Mask",
+      "Targeting": "Aim for the head or broad torso; its limbs are smaller targets without any advantage."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "crawlerhusk": {
+    "Name": "husked crawler",
+    "Aliases": [
+      "husked crawlers",
+      "crawler husk",
+      "crawler husks",
+      "Crawler",
+      "Kriecher",
+      "Rampeur",
+      "Ползун",
+      "Pełzacz",
+      "Reptante",
+      "Reptador",
+      "藻鬃爬行者",
+      "クローラー",
+      "Böcek",
+      "크롤러"
+    ],
+    "SpeciesIdentifier": "Crawlerhusk",
+    "Description": "A husked crawler is the familiar predator gone corpse-grey, its grey eyes dulled above rotten grey-green hide, segmented dorsal spines, and an infectious stinger protruding from its mouth. Two hand-like forelimbs still let it swim, crawl, and cling to walls, now driven by a parasite that makes each bite a second threat.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "modest endurance; proportionate to its size; resistant to poison; regenerates health rapidly; regenerates health extremely rapidly while feeding; can enter submarines",
+      "Movement": "fast swimmer; moderate runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; attacks crawler, room, wall, door, sonar; idles near swarmfeeder, huskinfected; uses swarm behavior",
+      "Threats": "moderate combat strength; hidden from thermal goggles; can damage structures or equipment; can damage terrain; inflicts Bleeding, Bite wounds, Husk infection, Stun",
+      "Habitat": "appears in Cave, Wreck, Main Path, Side Path, Beacon Station, Ruin, the area near the Main Submarine in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Calcium, Husk Stinger, Velonaceps calyx Eggs",
+      "Targeting": "Aim for the head or torso; the parasite appendages are not reliable targets."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "spineling": {
+    "Name": "spineling",
+    "Aliases": [
+      "spinelings",
+      "Gratling",
+      "Échinide",
+      "Шипостай",
+      "Kolczątko",
+      "Medulito",
+      "Bacalao espinado",
+      "Espinelante",
+      "脊刺",
+      "スパインリング",
+      "스파인링"
+    ],
+    "SpeciesIdentifier": "Spineling",
+    "Description": "The spineling is a swift, spindly gun platform grown from flesh, with scales and twelve metallic-white spines crowning its rear. It can twist in place before sweeping past its target, loosing natural harpoons with the cold precision of a revolving battery.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "modest endurance; unusually frail for its size; exposed regions are substantially more vulnerable",
+      "Movement": "very fast swimmer",
+      "Behavior": "avoids gunfire; attacks room, wall, sonar; avoids leucocyte, engine; follows spineling giant; uses sweeping attack passes against exposed characters, submarines, and other targets; uses swarm behavior",
+      "Threats": "low combat strength; uses Spineling's Spike projectiles that stick to characters and structures; uses ranged attacks; maximum declared attack range 700; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Cave, Main Path, Side Path in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Carbon, Spineling's Spike",
+      "Targeting": "Aim for the head; it takes substantially more damage than the spines and limbs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "spineling_morbusine": {
+    "Name": "viperling",
+    "Aliases": [
+      "viperlings",
+      "morbusine spineling",
+      "morbusine spinelings",
+      "Serpinide",
+      "Ядостай",
+      "Żmijątko",
+      "Viboritos",
+      "Bacalao ponzoñoso",
+      "Ponzoñeante",
+      "毒棘刺",
+      "バイパーリング",
+      "Engerek",
+      "바이퍼링"
+    ],
+    "SpeciesIdentifier": "Spineling_morbusine",
+    "Description": "The viperling is a swift, spindly hunter with rear scales and the same twelve metallic-white spines as a spineling, but its living harpoons carry morbusine. Fast enough to circle a target and choose its angle, it turns every sweeping pass into a venomous fusillade.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "modest endurance; unusually frail for its size; exposed regions are substantially more vulnerable",
+      "Movement": "very fast swimmer",
+      "Behavior": "avoids gunfire; avoids the abyss; attacks room, wall, sonar; avoids leucocyte, engine; follows spineling giant; uses sweeping attack passes against exposed characters, submarines, and other targets; uses swarm behavior",
+      "Threats": "low combat strength; uses ranged attacks; maximum declared attack range 700; applies poison: Morbusine poisoning; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Cave, Main Path, Side Path in Hydrothermal Wastes biome.",
+      "Loot": "Alien Blood, Carbon, Morbusine, Swim Bladder",
+      "Targeting": "Aim for the head; it takes substantially more damage than the spines and limbs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "tigerthresher": {
+    "Name": "tiger thresher",
+    "Aliases": [
+      "tiger threshers",
+      "Tigerflosser",
+      "Squale-tigre",
+      "Акулий тигр",
+      "Młocarz tygrysi",
+      "Debulhador-Tigre",
+      "Azotador tigre",
+      "虎尾煞",
+      "タイガースレッシャー",
+      "Kaplan Harmancı",
+      "타이거 쓰레셔"
+    ],
+    "SpeciesIdentifier": "Tigerthresher",
+    "Description": "The tiger thresher is a blind, eel-like predator mottled with splotches and stripes. Its tail glows dimly, while its brighter, bioluminescent head is built around an infectious maw. Spiny ridges break its silhouette as it rushes from the dark, seizing prey with the confidence of an animal that does not need eyes to feed.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; regenerates health rapidly while feeding; can enter submarines",
+      "Movement": "fast swimmer",
+      "Behavior": "attacks when provoked; boards submarines aggressively; avoids gunfire; can seize and consume characters after a successful attack; attacks door, room, wall, sonar, turret; avoids leucocyte, engine; feeds on dead, monsterfood; protects bonethresher, watcher; idles near terminalcell; uses swarm behavior",
+      "Threats": "moderate combat strength; can damage structures or equipment; inflicts Bite wounds, Bleeding, Infected wound, Stun",
+      "Habitat": "appears in Cave, Wreck, Main Path, Side Path, the area near the Main Submarine in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Carbon, Diver's Remains",
+      "Targeting": "Aim for the head or broad torso; it has no armored section."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "husk": {
+    "Name": "husk",
+    "Aliases": [
+      "husks",
+      "Hülle",
+      "Enveloppe",
+      "Хаск",
+      "Skorupnik",
+      "Parasita-Carcaça",
+      "Vaina",
+      "画皮",
+      "畫皮",
+      "ハスク",
+      "Kabuk",
+      "허스크"
+    ],
+    "SpeciesIdentifier": "Husk",
+    "Description": "A husk is a dead diver still walking inside a rusted suit, infectious stingers flowering through the shattered helmet. It can swim, open a breach, and board with enough purpose to mimic a survivor until the parasite closes the distance.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; resistant to poison; regenerates health steadily; can enter submarines",
+      "Movement": "slow swimmer; slow runner; limb-propelled swimming pattern",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can open doors; stays in the abyss; avoids the abyss; attacks crawler, sonar, room, door, turret; idles near swarmfeeder, huskinfected",
+      "Threats": "low combat strength; hidden from thermal goggles; can damage structures or equipment; inflicts Bite wounds, Bleeding, Husk infection, Stun",
+      "Habitat": "appears in Ruin, Wreck, Beacon Station, the area near the Main Submarine, Outpost, Main Path, Side Path in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Calcium, Husk Stinger, ID Card, Velonaceps calyx Eggs",
+      "Targeting": "Aim for the head and upper torso; the parasite stinger is not a reliable target."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "husk_prowler": {
+    "Name": "husk prowler",
+    "Aliases": [
+      "husk prowlers",
+      "Husk",
+      "Hülle",
+      "Enveloppe",
+      "Хаск",
+      "Skorupnik",
+      "Parasita-Carcaça",
+      "Vaina",
+      "画皮",
+      "畫皮",
+      "ハスク",
+      "Kabuk",
+      "허스크"
+    ],
+    "SpeciesIdentifier": "Husk_prowler",
+    "Description": "The husk prowler has abandoned the human stance for a low, crawling gait, dragging a rusted suit around a body pierced by infectious stingers. More durable than a common husk, it moves through wrecks like a cadaver taught to stalk on all fours.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "substantial endurance; unusually hardy for its size; resistant to poison; regenerates health slowly; can enter submarines",
+      "Movement": "slow swimmer; moderate runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can open doors; stays in the abyss; avoids the abyss; attacks crawler, sonar, room, door, turret; idles near swarmfeeder, huskinfected",
+      "Threats": "moderate combat strength; hidden from thermal goggles; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Husk infection, Stun",
+      "Habitat": "appears in Wreck, Beacon Station, Ruin in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Calcium, Husk Stinger, ID Card, Velonaceps calyx Eggs",
+      "Targeting": "Aim for the head or central torso; the long parasite appendages are poor targets."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "husk_exosuit": {
+    "Name": "husk exosuit",
+    "Aliases": [
+      "husk exosuits",
+      "Husk",
+      "Hülle",
+      "Enveloppe",
+      "Хаск",
+      "Skorupnik",
+      "Parasita-Carcaça",
+      "Vaina",
+      "画皮",
+      "畫皮",
+      "ハスク",
+      "Kabuk",
+      "허스크"
+    ],
+    "SpeciesIdentifier": "Husk_exosuit",
+    "Description": "Inside the husk exosuit, infection has inherited a walking fortress. Rusted armor encloses a massive former diver while stingers push through the broken visor; projectiles glance from parts of the shell, and the thing advances with the patient certainty of a sealed coffin under power.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "substantial endurance; exceptionally hardy for its size; some armored regions can deflect low-penetration projectiles; does not bleed; immune to stun; highly resistant to poison; regenerates health steadily; can enter submarines",
+      "Movement": "slow swimmer; sluggish runner; limb-propelled swimming pattern",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can open doors; stays in the abyss; avoids the abyss; attacks crawler, sonar, room, door, turret; idles near swarmfeeder, huskinfected",
+      "Threats": "high combat strength; hidden from thermal goggles; can damage structures or equipment; inflicts Blunt force trauma, Bleeding, Bite wounds, Husk infection, Stun",
+      "Habitat": "appears in Beacon Station, Wreck in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Ballistic Fiber, Calcium, Husk Stinger, ID Card, Steel Bar, Titanium, Titanium-Aluminum Alloy, Velonaceps calyx Eggs",
+      "Targeting": "Aim for the exposed head; the exosuit protects the torso and limbs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "husk_chimera": {
+    "Name": "husk chimera",
+    "Aliases": [
+      "husk chimeras",
+      "Husk",
+      "Hülle",
+      "Enveloppe",
+      "Хаск",
+      "Skorupnik",
+      "Parasita-Carcaça",
+      "Vaina",
+      "画皮",
+      "畫皮",
+      "ハスク",
+      "Kabuk",
+      "허스크"
+    ],
+    "SpeciesIdentifier": "Husk_chimera",
+    "Description": "The husk chimera is what remains after the parasite outgrows the human shape: a crab-like knot of crimson limbs and claws, draped in scraps of diving suit. It boards, burrows, and feeds with brutal persistence, the old uniform serving only as a label on the horror.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "substantial endurance; exceptionally hardy for its size; localized armor protects limited regions; some armored regions can deflect low-penetration projectiles; highly resistant to poison; regenerates health steadily; regenerates health rapidly while feeding; can enter submarines",
+      "Movement": "slow swimmer; moderate runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; stays in the abyss; avoids the abyss; can seize and consume characters after a successful attack; attacks crawler, door, room, sonar, wall; idles near swarmfeeder, huskinfected",
+      "Threats": "high combat strength; hidden from thermal goggles; can damage structures or equipment; can damage terrain; inflicts Bleeding, Bite wounds, Lacerations, Husk infection, Stun",
+      "Habitat": "appears in Beacon Station, Wreck, Ruin, Main Path in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Calcium, Husk Stinger, Slime Bacteria, Velonaceps calyx Eggs",
+      "Targeting": "Aim for the exposed head or central torso; avoid the plated tips of its large limbs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "mudraptor_unarmored": {
+    "Name": "mudraptor",
+    "Aliases": [
+      "mudraptors",
+      "unarmored mudraptor",
+      "unarmored mudraptors",
+      "Schlammechse",
+      "Raptor de boue",
+      "Грязевой раптор",
+      "Błotozaur",
+      "Raptor de Terra",
+      "Fangorraptor",
+      "泥偶迅猛龙",
+      "泥偶迅猛龍",
+      "マッドラプター",
+      "Çamur Raptörü",
+      "머드랩터"
+    ],
+    "SpeciesIdentifier": "Mudraptor_unarmored",
+    "Description": "The mudraptor is a teal biped wrapped in overlapping grey shell, with vestigial hands and a beak keen enough to open a submarine. Fast in water and on deck, it treats walls as footholds and hull plating as little more than a stubborn eggshell.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; localized armor protects limited regions; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; regenerates health steadily while feeding; can enter submarines",
+      "Movement": "fast swimmer; fast runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can latch onto walls; attacks door, wall, room, sonar, turret; avoids stronger, tigerthresher; feeds on dead, monsterfood; protects watcher; follows mudraptor veteran; uses swarm behavior",
+      "Threats": "moderate combat strength; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Cave, Wreck, Main Path, Side Path, Beacon Station in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea biomes.",
+      "Loot": "Carbon, Hydroxyapatite, Mudraptor Egg, Mudraptor Shell",
+      "Targeting": "Aim for the exposed head; avoid the armored tail tip."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "mudraptor_veteran": {
+    "Name": "mudraptor",
+    "Aliases": [
+      "mudraptors",
+      "veteran mudraptor",
+      "veteran mudraptors",
+      "Schlammechse",
+      "Raptor de boue",
+      "Грязевой раптор",
+      "Błotozaur",
+      "Raptor de Terra",
+      "Fangorraptor",
+      "泥偶迅猛龙",
+      "泥偶迅猛龍",
+      "マッドラプター",
+      "Çamur Raptörü",
+      "머드랩터"
+    ],
+    "SpeciesIdentifier": "Mudraptor_veteran",
+    "Description": "A veteran mudraptor wears rust-colored shell like old battle plate over its teal frame. Its tiny hands are almost decorative, but the beak is a breaching tool and the body behind it strikes with enough force to make a submarine ring like a bell.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; unusually hardy for its size; patchy armor raises its practical durability into the substantial range; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; resistant to poison; regenerates health steadily while feeding; can enter submarines",
+      "Movement": "fast swimmer; fast runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can latch onto walls; attacks tigerthresher; attacks door, wall, room, sonar, turret; avoids stronger, tigerthresher; feeds on dead, monsterfood; protects watcher; follows mudraptor veteran; uses swarm behavior",
+      "Threats": "moderate combat strength; strong submarine impact; can damage structures or equipment; can damage terrain; inflicts Blunt force trauma, Bite wounds, Bleeding, Stun",
+      "Habitat": "appears in Main Path, Side Path, Beacon Station, Wreck in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Carbon, Diver's Remains, Hydroxyapatite, Mudraptor Egg, Mudraptor Shell",
+      "Targeting": "Aim for the exposed head beneath the shell; avoid its plated body and tail."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "mantis": {
+    "Name": "mantis",
+    "Aliases": [
+      "mantises",
+      "Mante",
+      "Богомол",
+      "Krewliszka",
+      "虾脊螳螂",
+      "蝦脊螳螂",
+      "マンティス",
+      "Peygamberdevesi",
+      "맨티스"
+    ],
+    "SpeciesIdentifier": "Mantis",
+    "Description": "The mantis is a brown, segmented crustacean built around two crushing claws. It swims without grace but charges with conviction, following through until shell, wall, or prey gives way, then fastening itself to the surface like a living grapnel.",
+    "Size": "small",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; directional armor protects it from some approach angles; some armored regions can deflect low-penetration projectiles; does not bleed; regenerates health steadily while feeding; can enter submarines",
+      "Movement": "slow swimmer; moderate runner",
+      "Behavior": "attacks when provoked; boards submarines aggressively; avoids the abyss; follows through on charge attacks without obstacle avoidance; can latch onto walls; attacks door, sonar, room; avoids stronger; feeds on dead",
+      "Threats": "moderate combat strength; can damage structures or equipment; can damage terrain; inflicts Bleeding, slowparalysis, Lacerations, Stun",
+      "Habitat": "appears in Cave, Wreck, Beacon Station, Outpost in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Paralyxis, Swim Bladder",
+      "Targeting": "Aim for the head and exposed limbs; avoid the armored torso and tail."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "hammerhead": {
+    "Name": "hammerhead",
+    "Aliases": [
+      "hammerheads",
+      "Hammerkopf",
+      "Squale-marteau",
+      "Молотоглав",
+      "Ryba młot",
+      "Predador-Martelo",
+      "Pez ariete",
+      "锤头煞",
+      "錘頭煞",
+      "ハンマーヘッド",
+      "Çekiçkafa",
+      "해머헤드"
+    ],
+    "SpeciesIdentifier": "Hammerhead",
+    "Description": "A hammerhead has a shark-like body with two pairs of eyes, four claws, four fins, a long tail, and a flattened skull made for collision. It races past in violent hit-and-run arcs, striking hulls hard enough to turn a distant silhouette into an immediate breach alarm.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; patchy armor raises its practical durability into the substantial range; directional armor protects it from some approach angles; some armored regions can deflect low-penetration projectiles; immune to stun; resistant to poison",
+      "Movement": "very fast swimmer",
+      "Behavior": "attacks when provoked; attacks door, wall, sonar, turret, searchlight; avoids leucocyte; protects hammerheadmatriarch; idles near terminalcell; uses swarm behavior",
+      "Threats": "moderate combat strength; heavy submarine impact; can damage structures or equipment; can damage terrain; inflicts Blunt force trauma, Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Main Path, Side Path in Cold Caverns, Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Hammerhead Ribs, Swim Bladder",
+      "Targeting": "Aim for the soft central torso or middle tail; avoid the armored hammerhead and claws."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "hammerheadgold": {
+    "Name": "golden hammerheard",
+    "Aliases": [
+      "golden hammerheards",
+      "golden hammerhead",
+      "golden hammerheads",
+      "Goldener Hammerkopf",
+      "Squale-marteau doré",
+      "Золотой молотоглав",
+      "Złota ryba młot",
+      "Predador-Martelo Dourado",
+      "Pez ariete dorado",
+      "金色锤头煞",
+      "金色錘頭煞",
+      "ゴールデンハンマーヘッド",
+      "Altın Çekiçkafa",
+      "황금 해머헤드"
+    ],
+    "SpeciesIdentifier": "Hammerheadgold",
+    "Description": "The golden hammerhead has a gilded, shark-like body with two pairs of eyes, four claws, four fins, a long tail, and a flat, impact-hardened skull. Faster and tougher than its common kin, it crosses the water like a fired shell, using each pass to hammer machinery and hull into submission.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; broad armor makes ordinary hits less effective; directional armor protects it from some approach angles; some armored regions can deflect low-penetration projectiles; immune to stun; resistant to poison",
+      "Movement": "lightning-fast swimmer",
+      "Behavior": "avoids gunfire; avoids leucocyte; attacks wall, door, sonar, turret, searchlight; idles near terminalcell; uses swarm behavior",
+      "Threats": "high combat strength; heavy submarine impact; can damage structures or equipment; inflicts Blunt force trauma, Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Main Path, Side Path in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Hammerhead Ribs, Swim Bladder",
+      "Targeting": "Aim for the soft central torso or middle tail; avoid the armored hammerhead and claws."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "bonethresher": {
+    "Name": "bone thresher",
+    "Aliases": [
+      "bone threshers",
+      "Knochenflosser",
+      "Squale d'os",
+      "Костяной акулий тигр",
+      "Kościany młocarz",
+      "Debulhador de Osso",
+      "Azotador de hueso",
+      "骨尾煞",
+      "ボーンスレッシャー",
+      "Kemik Harmancısı",
+      "본 쓰레셔"
+    ],
+    "SpeciesIdentifier": "Bonethresher",
+    "Description": "The bone thresher is an eyeless moray entombed in rough, bone-like plates, its small fins dwarfed by a gaping jaw crowded with teeth. It does not need elegance; speed, armor, and appetite carry this ivory-jawed engine straight through resistance.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "moderate endurance; proportionate to its size; directional armor protects it from some approach angles; some armored regions can deflect low-penetration projectiles; immune to stun; resistant to poison; regenerates health steadily while feeding",
+      "Movement": "very fast swimmer",
+      "Behavior": "attacks when provoked; boards submarines aggressively; attacks wall, door, room, sonar, turret; avoids leucocyte; idles near terminalcell; protects watcher; uses swarm behavior",
+      "Threats": "high combat strength; heavy submarine impact; can damage structures or equipment; inflicts Bite wounds, Bleeding, Infected wound, Stun",
+      "Habitat": "appears in Main Path, Side Path, Cave in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Diver's Remains, Scrap",
+      "Targeting": "Aim for the exposed head and jaws; avoid the bony neck, torso, and tail armor."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "fractalguardian": {
+    "Name": "fractal guardian",
+    "Aliases": [
+      "fractal guardians",
+      "Fraktaler Wächter",
+      "Gardien fractal",
+      "Фрактальный страж",
+      "Strażnik fraktalny",
+      "Guardião Fractal",
+      "Guardián fractal",
+      "分形守卫者",
+      "分形守衛者",
+      "フラクタルガーディアン",
+      "Fraktal Muhafız",
+      "프랙털 가디언"
+    ],
+    "SpeciesIdentifier": "Fractalguardian",
+    "Description": "A fractal guardian is an alien mechanical eel whose glass-domed head watches from between two weaponized arms. It glides through ruins with measured agility, opening doors and withdrawing toward shelters as though the entire structure were an extension of its machinery.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; broad armor makes ordinary hits less effective; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; does not bleed; immune to stun; immune to poison; can enter submarines",
+      "Movement": "moderate swimmer",
+      "Behavior": "attacks when provoked; can open doors; flees toward guardianshelter; follows portalguardian, fractalguardian emp; hides near guardiantrap",
+      "Threats": "high combat strength; hidden from thermal goggles; uses ranged attacks; maximum declared attack range 700; can damage structures or equipment; can damage terrain; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Ruin in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Circuitry, Alien Curio, Alien Ornament, Alien Trinket, Guardian Hook Cannon",
+      "Targeting": "Aim for the glass-domed central body; its arms and tail are armored."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "fractalguardian2": {
+    "Name": "steam cannon fractal guardian",
+    "Aliases": [
+      "steam cannon fractal guardians",
+      "steam cannon guardian",
+      "steam cannon guardians",
+      "Fractal Guardian",
+      "Fraktaler Wächter",
+      "Gardien fractal",
+      "Фрактальный страж",
+      "Strażnik fraktalny",
+      "Guardião Fractal",
+      "Guardián fractal",
+      "分形守卫者",
+      "分形守衛者",
+      "フラクタルガーディアン",
+      "Fraktal Muhafız",
+      "프랙털 가디언"
+    ],
+    "SpeciesIdentifier": "Fractalguardian2",
+    "Description": "The steam cannon fractal guardian shares the glass dome and sinuous metal body of its kin, but its paired arms carry a closer-ranged weapon system. It patrols alien halls like a coiled sentry, yielding ground only to draw intruders deeper into the ruin's defenses.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; broad armor makes ordinary hits less effective; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; does not bleed; immune to stun; immune to poison; can enter submarines",
+      "Movement": "moderate swimmer",
+      "Behavior": "attacks when provoked; can open doors; flees toward guardianshelter; follows portalguardian, fractalguardian emp; hides near guardiantrap",
+      "Threats": "high combat strength; hidden from thermal goggles; uses ranged attacks; maximum declared attack range 500; can damage structures or equipment; can damage terrain; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Ruin in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Circuitry, Alien Curio, Alien Ornament, Alien Trinket, Guardian Steam Cannon",
+      "Targeting": "Aim for the glass-domed central body; its arms and tail are armored."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "fractalguardian3": {
+    "Name": "ancient weapon fractal guardian",
+    "Aliases": [
+      "ancient weapon fractal guardians",
+      "ancient weapon guardian",
+      "ancient weapon guardians",
+      "Fractal Guardian",
+      "Fraktaler Wächter",
+      "Gardien fractal",
+      "Фрактальный страж",
+      "Strażnik fraktalny",
+      "Guardião Fractal",
+      "Guardián fractal",
+      "分形守卫者",
+      "分形守衛者",
+      "フラクタルガーディアン",
+      "Fraktal Muhafız",
+      "프랙털 가디언"
+    ],
+    "SpeciesIdentifier": "Fractalguardian3",
+    "Description": "The ancient weapon fractal guardian is a glass-domed mechanical eel with two weaponized arms, built for open war. Unlike the more defensive models, it boards and attacks rooms, walls, doors, and machinery, moving through an alien ruin like a blade still obeying orders from a vanished hand.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; broad armor makes ordinary hits less effective; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; does not bleed; immune to stun; immune to poison; can enter submarines",
+      "Movement": "moderate swimmer",
+      "Behavior": "attacks when provoked; boards submarines aggressively; can open doors; flees toward guardianshelter; attacks room, door, wall, sonar, turret; follows portalguardian, fractalguardian emp; hides near guardiantrap",
+      "Threats": "high combat strength; hidden from thermal goggles; uses ranged attacks; maximum declared attack range 500; can damage structures or equipment; can damage terrain; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Ruin in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Circuitry, Alien Curio, Alien Ornament, Alien Trinket, Guardian Steam Cannon, guardianbeamweapon",
+      "Targeting": "Aim for the glass-domed central body; its arms and tail are armored."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "fractalguardian_emp": {
+    "Name": "emp fractal guardian",
+    "Aliases": [
+      "emp fractal guardians",
+      "emp guardian",
+      "emp guardians",
+      "Fractal Guardian",
+      "Fraktaler Wächter",
+      "Gardien fractal",
+      "Фрактальный страж",
+      "Strażnik fraktalny",
+      "Guardião Fractal",
+      "Guardián fractal",
+      "分形守卫者",
+      "分形守衛者",
+      "フラクタルガーディアン",
+      "Fraktal Muhafız",
+      "프랙털 가디언"
+    ],
+    "SpeciesIdentifier": "Fractalguardian_emp",
+    "Description": "The EMP fractal guardian is a swift, heavily reinforced machine with a glass dome and two weaponized arms. It sweeps past submarines at range, throwing explosive electromagnetic fire into vital systems, and can call a repair drone when damaged, turning a duel into a siege.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; patchy armor makes ordinary hits less effective; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; does not bleed; immune to stun; immune to poison; can enter submarines",
+      "Movement": "fast swimmer",
+      "Behavior": "attacks when provoked; can open doors; can spawn Guardian Repair Bot when injured; attacks engine, sonar, room, wall; follows portalguardian; uses sweeping attack passes against submarines and other targets",
+      "Threats": "formidable combat strength; hidden from thermal goggles; fires explosive alienturretammoemp projectiles; uses ranged attacks; maximum declared attack range 3000; can damage structures or equipment; can damage terrain; inflicts Lacerations, Bleeding, Psychosis, Stun",
+      "Habitat": "no natural spawn is declared in the loaded content.",
+      "Loot": "",
+      "Targeting": "Aim for the glass-domed central body; its arms and tail are armored."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "moloch": {
+    "Name": "moloch",
+    "Aliases": [
+      "molochs",
+      "Молох",
+      "Moloque",
+      "摩螺克",
+      "モロク",
+      "Molek",
+      "몰로크"
+    ],
+    "SpeciesIdentifier": "Moloch",
+    "Description": "The moloch drifts beneath a dark blue shell wrapped around a pulsing ballast core, three long tentacles rising above a skirt of finer tendrils. Its shape suggests a cathedral bell in motion; when provoked, that ponderous mass becomes a living siege weight against the hull.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "formidable endurance; unusually hardy for its size; broad armor raises its practical durability into the massive range; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; immune to stun; highly resistant to poison; regenerates health slowly",
+      "Movement": "fast swimmer; undulating swimming pattern",
+      "Behavior": "attacks when provoked; avoids leucocyte, stronger; attacks room, wall, sonar, turret, searchlight; protects molochbaby",
+      "Threats": "formidable combat strength; heavy submarine impact; can damage structures or equipment; inflicts Blunt force trauma, Stun",
+      "Habitat": "appears in Main Path, Side Path in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Brockite, Hydroxyapatite, Moloch Bone, Moloch Shell Fragment",
+      "Targeting": "Aim for the pulsing ballast core beneath the shell; avoid the shell and tentacle skirt."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "molochblack": {
+    "Name": "black moloch",
+    "Aliases": [
+      "black molochs",
+      "Schwarzer Moloch",
+      "Moloch noir",
+      "Черный молох",
+      "Czarny moloch",
+      "Moloque Preto",
+      "Moloch negro",
+      "黑色摩螺克",
+      "ブラックモロク",
+      "Siyah Molek",
+      "검은 몰로크"
+    ],
+    "SpeciesIdentifier": "Molochblack",
+    "Description": "The black moloch is a lightless bell of shell and tentacles surrounding a pulsing ballast core. Three long tentacles rise above a protective skirt of thin tendrils. Sonar struggles to hold its outline, then distorts under its presence; by the time the darkness acquires shape, the creature is already bringing crushing mass against the submarine.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "formidable endurance; exceptionally hardy for its size; broad armor raises its practical durability into the massive range; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; immune to stun; highly resistant to poison; regenerates health slowly",
+      "Movement": "fast swimmer; undulating swimming pattern",
+      "Behavior": "attacks when provoked; avoids leucocyte, stronger; attacks room, wall, sonar, turret, searchlight; protects molochbaby",
+      "Threats": "formidable combat strength; severe submarine impact; hidden from active sonar; disrupts sonar at strength 2; can damage structures or equipment; inflicts Blunt force trauma, emp, Stun",
+      "Habitat": "appears in Main Path, Side Path in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Brockite, Hydroxyapatite, Moloch Bone, Moloch Shell Fragment",
+      "Targeting": "Aim for the pulsing ballast core beneath the shell; avoid the shell and tentacle skirt."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "crawlerbroodmother": {
+    "Name": "crawler broodmother",
+    "Aliases": [
+      "crawler broodmothers",
+      "Kriecher-Brutmutter",
+      "Reine des rampeurs",
+      "Матка роя ползунов",
+      "Rodzicielka pełzacza",
+      "Reptante-Rainha",
+      "Reptadora matriarca",
+      "爬行者巢母",
+      "クローラー・ブルードマザー",
+      "Böcek Kuluçka Annesi",
+      "크롤러 브루드마더"
+    ],
+    "SpeciesIdentifier": "Crawlerbroodmother",
+    "Description": "The crawler broodmother is a swollen crown of red eyes and predatory limbs gathered around an immense abdomen. It rules its swarm from the center, answering injury with acid and explosive force before casting a clutch of crawler eggs like living ordnance.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "formidable endurance; unusually hardy for its size; immune to stun; resistant to poison; regenerates health slowly while feeding",
+      "Movement": "fast swimmer",
+      "Behavior": "attacks when provoked; boards submarines aggressively; avoids the abyss; avoids stronger, leucocyte, engine; attacks husk, sonar, room, wall, door; feeds on dead; idles near watcher; uses swarm behavior",
+      "Threats": "high combat strength; retaliates when damaged with Stun, Acid Burn, and an explosive blast; fires a delayed volley of up to 11 explosive Crawler Egg projectiles; uses ranged attacks; maximum declared attack range 1000; can damage structures or equipment; can damage terrain; inflicts Bite wounds, Bleeding, Acid Burn, Blunt force trauma, Stun",
+      "Habitat": "appears in Main Path, Side Path in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Crawler Egg, Swim Bladder",
+      "Targeting": "Aim for the swollen central body and abdomen; its outer limbs offer smaller targets."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "spineling_giant": {
+    "Name": "spineling",
+    "Aliases": [
+      "spinelings",
+      "giant spineling",
+      "giant spinelings",
+      "Riesengratling",
+      "Échinide géant",
+      "Гигантский шипостай",
+      "Gigantyczne kolczątko",
+      "Medulito-Gigante",
+      "Bacalao espinado gigante",
+      "Espinelante gigante",
+      "巨型脊刺",
+      "ジャイアントスパインリング",
+      "Dev Spineling",
+      "자이언트 스파인링"
+    ],
+    "SpeciesIdentifier": "Spineling_giant",
+    "Description": "This giant spineling is a spindly mass of limbs and natural harpoons, its body and spines buried under a green, moss-like growth. Fast enough to turn its bulk with unnerving ease, it sweeps across open water, twists to line up the shot, and sends oversized spines into structures like bolts from a submerged ballista.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; exposed regions are substantially more vulnerable; immune to stun; resistant to poison",
+      "Movement": "very fast swimmer",
+      "Behavior": "avoids gunfire; avoids the abyss; attacks room, wall, sonar; avoids leucocyte, engine; uses sweeping attack passes against exposed characters, submarines, and other targets; uses swarm behavior",
+      "Threats": "high combat strength; uses Spineling's Spike projectiles that stick to structures; uses ranged attacks; maximum declared attack range 1000; inflicts Lacerations, Bleeding, Stun",
+      "Habitat": "appears in Main Path, Side Path in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Carbon, Swim Bladder, Zinc",
+      "Targeting": "Aim for the head; it takes substantially more damage than the spines and limbs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "watcher": {
+    "Name": "watcher",
+    "Aliases": [
+      "watchers",
+      "Glotzer",
+      "Sentinelle",
+      "Смотритель",
+      "Oglądacz",
+      "Sentinela",
+      "Centinela",
+      "独目哨兵",
+      "獨目哨兵",
+      "ウォッチャー",
+      "Gözcü",
+      "워처"
+    ],
+    "SpeciesIdentifier": "Watcher",
+    "Description": "The watcher is a black, spherical leviathan nested in turtle-like armor and protective spikes, all arranged around one enormous red eye. It rarely needs to rush. Its gaze reaches across the water, pressing into nearby minds while the armored body waits for fear or gunfire to answer first.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "substantial endurance; proportionate to its size; patchy armor makes ordinary hits less effective; some armored regions can deflect low-penetration projectiles; immune to stun; resistant to poison",
+      "Movement": "moderate swimmer",
+      "Behavior": "avoids gunfire; avoids weapon; observes decoy, provocative, light, human, weaker",
+      "Threats": "high combat strength; retaliates when damaged with Acid Burn and an explosive blast; affects nearby characters with Watcher's Gaze within 5000 units",
+      "Habitat": "appears in Main Path, Side Path in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Sulphuric Acid, Watcher Shell Fragment",
+      "Targeting": "Aim directly into the exposed red eye; its surrounding shell and spikes heavily resist fire."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "lithomorph": {
+    "Name": "lithomorph",
+    "Aliases": [
+      "lithomorphs",
+      "矿石幻兽",
+      "Litomorfo"
+    ],
+    "SpeciesIdentifier": "Lithomorph",
+    "Description": "A lithomorph resembles a piece of the cavern wall until its tentacles unfold. Stone-armored and absent from sonar and thermal sight, it launches tethering barbs from concealment, turning the surrounding rock into a blind hunter's snare.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "moderate endurance; unusually frail for its size; broad armor raises its practical durability into the substantial range; some armored regions can deflect low-penetration projectiles; does not bleed; immune to stun; highly vulnerable to poison; can enter submarines",
+      "Movement": "fast swimmer; undulating swimming pattern",
+      "Behavior": "attacks when provoked; avoids the abyss",
+      "Threats": "minimal combat strength; uses Tentacle projectiles that pull characters with force 50; fires a delayed volley of up to 4 Tentacle projectiles; hidden from active sonar; hidden from thermal goggles; uses ranged attacks; maximum declared attack range 350; inflicts slow, Blunt force trauma, Stun",
+      "Habitat": "appears in Cave, Abyss in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Cassiterite, Chamosite, Cryolite, Galena, Hydroxyapatite, Pyromorphite, Sphalerite, Sylvite, Titanite, Triphylite",
+      "Targeting": "Aim for the exposed central head between the rocky plates; avoid the stone back, teeth, and tentacles."
+    },
+    "SourcePackageName": "DynamicEuropa",
+    "SummaryVersion": 1
+  },
+  "hammerheadmatriarch": {
+    "Name": "hammerhead matriarch",
+    "Aliases": [
+      "hammerhead matriarchs",
+      "Hammerkopf-Matriarchin",
+      "Matriarche squale-marteau",
+      "Молотоглав-матриарх",
+      "Matka ryb młotów",
+      "Matriarca Predador-Martelo",
+      "Pez ariete matriarca",
+      "锤头煞母皇",
+      "錘頭煞母皇",
+      "ハンマーヘッド・マトリアーク",
+      "Çekiçkafa Maderşahi",
+      "해머헤드 여왕"
+    ],
+    "SpeciesIdentifier": "Hammerheadmatriarch",
+    "Description": "The hammerhead matriarch is a dark red, four-armed squid crowned by a vast and fragile egg sac. It carries the next swarm above its head like a swollen banner, striking hulls with devastating weight and releasing its young when death finally breaks the brood loose.",
+    "Size": "giant",
+    "Summary": {
+      "Biology": "formidable endurance; unusually frail for its size; patchy armor makes ordinary hits less effective; immune to stun; resistant to poison",
+      "Movement": "fast swimmer",
+      "Behavior": "attacks when provoked; spawns Hammerhead Spawn on death; avoids stronger, weapon, leucocyte, tool, weaker; may attack wall, door; idles near watcher; uses swarm behavior",
+      "Threats": "high combat strength; devastating submarine impact; releases Stun and an explosive blast on death; can damage structures or equipment; inflicts Internal damage",
+      "Habitat": "appears in Main Path, Side Path in The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Alien Blood, Swim Bladder",
+      "Targeting": "Aim for the exposed central body beneath the egg sac; avoid the armored skirt."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "cyborgworm": {
+    "Name": "cyborgworm",
+    "Aliases": [
+      "cyborgworms",
+      "cyborg worm",
+      "cyborg worms",
+      "Endworm",
+      "Enderwurm",
+      "Titannélide",
+      "Червь Рока",
+      "Kresonóg",
+      "Verme Mortífero",
+      "Gusano letal",
+      "末日蠕虫",
+      "末日蠕蟲",
+      "エンドワーム",
+      "Bitiren Solucan",
+      "엔드 웜"
+    ],
+    "SpeciesIdentifier": "Cyborgworm",
+    "Description": "The cyborgworm is a lightning-fast serpent plated in stone and alien metal, its mouth transformed into a nest of weapon turrets. It circles at sonar range before opening fire, a manufactured leviathan that makes the abyss feel less like wilderness than an occupied fortress.",
+    "Size": "large",
+    "Summary": {
+      "Biology": "leviathan-grade endurance; exceptionally hardy for its size; broad armor raises its practical durability into the monumental range; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; does not bleed; immune to stun; immune to poison",
+      "Movement": "lightning-fast swimmer",
+      "Behavior": "produces a distant sonar signature detectable up to 30000 units; attacks room, sonar; circles submarines before striking",
+      "Threats": "extreme combat strength; fires a volley of up to 6 explosive guardianlaserprojectile projectiles; fires explosive cyborgturretammo projectiles; uses ranged attacks; maximum declared attack range 8000; can damage terrain; inflicts Deep tissue injury, Bite wounds, Bleeding, Burn, Stun",
+      "Habitat": "no natural spawn is declared in the loaded content.",
+      "Loot": "Alien Power Cell, Endworm Shell Fragment, Fulgurium Chunk, Physicorium Bar",
+      "Targeting": "Aim for the glowing eye; its armored head and body plates deflect fire."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "latcher": {
+    "Name": "latcher",
+    "Aliases": [
+      "latchers",
+      "Cramponneur",
+      "Блокиратор",
+      "Czepiak",
+      "Atracador",
+      "Sanguja",
+      "捕钩兽",
+      "捕鉤獸",
+      "ラッチャー",
+      "래처"
+    ],
+    "SpeciesIdentifier": "Latcher",
+    "Description": "The latcher is a four-legged abyssal giant studded with glowing eyes and built around a cavernous, toothed maw. Its tongue crosses the water like a mooring cable, fastening to flesh or hull with enough force to drag a submarine toward the waiting teeth.",
+    "Size": "giant",
+    "Summary": {
+      "Biology": "leviathan-grade endurance; unusually hardy for its size; patchy armor makes ordinary hits less effective; exposed regions are substantially more vulnerable; immune to stun; exceptionally resistant to poison; regenerates health slowly while feeding",
+      "Movement": "lightning-fast swimmer; undulating swimming pattern",
+      "Behavior": "avoids gunfire; stays in the abyss; feeds on dead; attacks wall, room, sonar; idles near terminalcell, leucocyte",
+      "Threats": "overwhelming combat strength; uses Latcher's tongue projectiles that pull characters with force 500; uses Latcher's tongue projectiles that pull structures with force 200000; fires a delayed volley of up to 19 Latcher's tooth projectiles below 75% health; uses ranged attacks; maximum declared attack range 2000; can damage structures or equipment",
+      "Habitat": "appears in Abyss in Europan Ridge, The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Ballistic Fiber, Diver's Remains, Ilmenite",
+      "Targeting": "Aim for the exposed head, or better the soft belly if possible; avoid its armored legs."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "charybdis": {
+    "Name": "charybdis",
+    "Aliases": [
+      "charybdises",
+      "Charybde",
+      "Харибда",
+      "Charybda",
+      "Caríbdis",
+      "Caribdis",
+      "噬海女妖-卡律布迪斯",
+      "カリュブディス",
+      "카리브디스"
+    ],
+    "SpeciesIdentifier": "Charybdis",
+    "Description": "Charybdis is a storm of dark tentacles gathered behind crimson teeth and a massive tongue. It circles beyond the lamps, then charges with terrifying speed, crushing terrain, breaching rooms, and seizing exposed prey as though the submarine were only a tin shelter in deep water.",
+    "Size": "giant",
+    "Summary": {
+      "Biology": "leviathan-grade endurance; unusually hardy for its size; localized armor protects limited regions; directional armor protects it from some approach angles; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; immune to stun; exceptionally resistant to poison; regenerates health slowly while feeding",
+      "Movement": "lightning-fast swimmer",
+      "Behavior": "boards submarines aggressively; stays in the abyss; can seize and consume characters after a successful attack; follows through on charge attacks without obstacle avoidance; may become idle when injured; may retreat when injured; produces a distant sonar signature detectable up to 30000 units; attacks room, sonar; feeds on dead; idles near terminalcell, leucocyte; circles submarines before striking",
+      "Threats": "extreme combat strength; can damage structures or equipment; can damage terrain; inflicts Bleeding, Bite wounds, Stun",
+      "Habitat": "appears in Abyss in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Diver's Remains, Scrap, Titanite",
+      "Targeting": "Aim into the open mouth and soft inner side of the head; its outer head and tail tip are armored."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  },
+  "endworm": {
+    "Name": "endworm",
+    "Aliases": [
+      "endworms",
+      "end worm",
+      "end worms",
+      "Enderwurm",
+      "Titannélide",
+      "Червь Рока",
+      "Kresonóg",
+      "Verme Mortífero",
+      "Gusano letal",
+      "末日蠕虫",
+      "末日蠕蟲",
+      "エンドワーム",
+      "Bitiren Solucan",
+      "엔드 웜"
+    ],
+    "SpeciesIdentifier": "Endworm",
+    "Description": "The endworm is an abyssal serpent on a colossal scale, armored in stone-like plates and fast enough to make its size seem impossible. Its distant sonar trace is the warning toll; the body that follows can break terrain and hull alike, a moving fault line with teeth.",
+    "Size": "colossal",
+    "Summary": {
+      "Biology": "leviathan-grade endurance; proportionate to its size; broad armor raises its practical durability into the monumental range; some armored regions can deflect low-penetration projectiles; exposed regions are substantially more vulnerable; immune to stun; exceptionally resistant to poison",
+      "Movement": "lightning-fast swimmer",
+      "Behavior": "stays in the abyss; may retreat when injured; produces a distant sonar signature detectable up to 30000 units; attacks room, sonar; idles near terminalcell, leucocyte; circles submarines before striking",
+      "Threats": "extreme combat strength; devastating submarine impact; can damage structures or equipment; can damage terrain; inflicts Bleeding, Bite wounds, Stun",
+      "Habitat": "appears in Abyss in The Aphotic Plateau, The Great Sea, Hydrothermal Wastes biomes.",
+      "Loot": "Endworm Shell Fragment, Scrap",
+      "Targeting": "Aim into the open mouth; its stone body plates and teeth heavily resist fire."
+    },
+    "SourcePackageName": "Vanilla",
+    "SummaryVersion": 1
+  }
 }
